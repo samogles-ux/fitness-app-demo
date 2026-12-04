@@ -1,0 +1,18 @@
+// Example settings for running the full app (sync + sign-in) on your own Cloudflare account.
+// Cloudflare settings for the live app (read on every deploy from GitHub).
+// None of these values are secrets: the AUD tag only identifies which Access login a sign-in is for.
+{
+  "name": "fitness-app",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./app", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fitness-app", "database_id": "<your-d1-database-id>" }
+  ],
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "<your-team>.cloudflareaccess.com",
+    "ACCESS_AUD": "<your-access-application-aud-tag>"
+  }
+}

@@ -1,0 +1,8 @@
+// The public demo site: static files only (no database, no sign-in, no server code).
+{
+  "name": "fitness-app-demo",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./app" }
+}

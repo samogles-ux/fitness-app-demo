@@ -1,0 +1,58 @@
+# Logging
+
+## Log form
+- Strength form: exercises, notes and feel only (bodyweight, sleep and session RPE removed).
+- Activity is a dropdown. Run/Walk/Ruck: type, distance, notes (Ruck adds pack weight).
+  Cycle: type, time, power, notes.
+- Saving a planned session from the Log tab stays on the Log tab.
+- Editing an entry overwrites it (no duplicate).
+
+## Set bubbles and "Sets at another weight" (built)
+- One round bubble per set, filled with the target reps. Tap = one rep fewer; 0 = not attempted
+  (dashed empty circle); tap a 0 = full again. Hold (~½ s) = a number box to type any value,
+  including more than the target (e.g. chin-ups). Lowered = light fill; above target = ring.
+- Bubbles follow Sets/Reps: added sets start full, removed come off the end, untouched bubbles take
+  the new rep target, lowered (not typed) values are capped to it.
+- Summary per exercise: "N of M sets count" plus "all reps hit" / "missed reps"; the tap/hold hint
+  shows on the first exercise only.
+- "＋ Sets at another weight" (outlined button under the last block; was "Change weight") adds a
+  connected block titled "Sets at another weight" (weight, sets, reps, own
+  bubbles). Not-attempted (0) sets in the block above move into it (min 1 set). Each added block
+  has Remove, which puts moved sets back.
+- Progression is judged on the planned (first) block only: every planned set at or above target =
+  hit; missing reps and dropping weight = miss (weight repeats); going heavier still progresses.
+- Every set with ≥1 rep in any block counts toward muscle groups; estimated 1RM = best set in any
+  block, any session (Progress "Best est. 1RM" uses it too).
+- History: "Squat 3×5 @ 175" when all reps hit as planned; otherwise "Power Clean 135: 3, 1 · 115: 3×3".
+- No warm-up sets: the app only logs work sets (decided).
+
+## Plate calculator, rest timer, equipment (built)
+- Under every barbell weight on the Strength form (and under each "Change weight" block) a line
+  shows "Each side: 45 · 25 ›", "Just the bar ›", "Below the 45 lb bar", or "Can't load 187
+  exactly. Closest: 185 or 190 ›". Not shown for chin-ups/dips/other non-barbell lifts.
+- Plates per side heaviest-first, the way people load a bar (170 = 45 · 10 · 5 · 2.5), using the
+  plates you have; fewest-plates fallback if heaviest-first can't make it. Only exactly loadable
+  weights count. The line is a tappable pill (bar icon, ›); orange when loadable, yellow outline
+  when not. Tap it → a sheet with a picture of one side of the bar (standard colours: 45 blue,
+  35 yellow, 25 green, 10 white, 5 red, 2.5/1.25 grey), "45 lb bar + 70 lb per side = 185 lb",
+  "Use 170 / Use 175" when the weight can't be loaded, and ± buttons in loadable steps only
+  (2 × smallest plate: −10 −5 +5 +10 without 1.25s, −5 −2.5 +2.5 +5 with them). From an
+  unloadable weight, ± goes to the nearest loadable weight in that direction.
+- Rest timer (the bar is rebuilt only when its state changes; the countdown updates text and ring
+  in place, otherwise real finger taps on +30s/Stop got lost): a bar at the bottom of the screen on Strength sessions: "Rest 3:00 · Start" → countdown
+  with ring, end time, +30s, Stop → green "Rest done · go!" (Start again / ✕). Start is a separate tap
+  (bubbles already mean "one rep fewer"). The end time is saved, so a running timer survives closing
+  the app. At zero: vibration (Android) + a short chime (needs the Start tap to unlock sound; iPhone
+  can't vibrate from web apps). A locked phone can't chime until reopened; a real alarm on a locked
+  phone needs push notifications (stage B).
+- Settings → **Equipment & rest** (coach and athlete views): barbell weight (default 45; quick picks
+  45, 35, 33 = 15 kg; or type), plates I have (default 45, 35, 25, 10, 5, 2.5; 1.25 off: the owner
+  has no microplates), rest time 2:00/3:00/4:00/5:00 (default 3:00), buzz/chime on/off.
+  Stored in `settings.equip` (syncs; per-account in stage B).
+- Note: without 1.25s, Press above 115 and Bench above 185 (+2.5 steps) hit weights like 117.5 that
+  can't be loaded; the line shows the closest loadable weights.
+
+## Feel score
+- Optional 1–5 tap on every session ("How did you feel?"), saved as `feel` on the entry.
+- Shown in History. Not used for recommendations yet (later: a "Today check" that also uses
+  Garmin data).
