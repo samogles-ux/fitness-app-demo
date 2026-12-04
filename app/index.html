@@ -124,7 +124,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 .liftw:first-child{border-top:0}
 .liftw .lift{border-top:0;cursor:pointer}
 .chev{display:inline-block;color:var(--mute);font-size:12px;margin-left:4px;transition:transform .15s}
-.open .chev{transform:rotate(90deg)}
+.open>:first-child .chev{transform:rotate(90deg)}
 .det{background:var(--bg);border-radius:10px;padding:10px;margin:0 0 10px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:8px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 8px}
@@ -243,6 +243,38 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 .wstrip i.b{background:#9a3412;border-color:#9a3412;color:#fff;font-weight:700}
 .rules{display:flex;flex-wrap:wrap;gap:6px}
 .rules span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+/* collapsible settings boxes */
+.card.acc{padding:0}
+.acchd{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acchd>b{flex:1;font-size:15px;min-width:0}
+.accsum{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.acchd .chev{font-size:15px;margin:0}
+.open>.acchd .chev{color:var(--accent)}
+.accbd{display:none;padding:0 14px 14px}
+.acc.open>.accbd{display:block}
+/* program guide: phases and collapsible sections */
+.phs{display:flex;flex-direction:column;gap:6px}
+.phx{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.phh{display:flex;align-items:center;gap:8px;padding:9px 10px;cursor:pointer}
+.phh>b{flex:1}
+.phx.done .phh>b{color:var(--mute)}.phx.done .phh>b:before{content:"✓ ";color:var(--good)}
+.phx.cur{border-color:var(--accent);background:var(--accent-soft)}.phx.cur .phh>b{color:var(--accent)}
+.phtag{font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff}
+.phb{padding:0 10px 10px}
+.lvl{border:1px dashed var(--warn);border-radius:9px;padding:8px 10px;margin-top:8px;background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+.lvl .k{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--warn)}
+.lvl .t{font-weight:700;margin:2px 0 0}
+.lvl.got{border-style:solid;border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--card))}.lvl.got .k{color:var(--good)}
+.meter{height:8px;border-radius:5px;background:color-mix(in srgb,var(--warn) 22%,var(--card));overflow:hidden;margin-top:7px}
+.meter i{display:block;height:100%;background:var(--warn)}
+.lvl .n{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:4px}
+.psub{border-top:1px solid var(--line);margin-top:10px}
+.psubh{display:flex;align-items:center;gap:8px;padding:10px 0 0;cursor:pointer;font-weight:700}
+.psubh>span:first-child{flex:1}.psubh .mute{font-weight:400;font-size:12px}
+.psub>.pbody{display:none;padding-top:8px}.psub.open>.pbody{display:block}
+.addw{display:flex;flex-direction:column;gap:6px}
+.addw span{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.addw b{color:var(--accent)}
 .rbars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:90px;text-align:center}
 .rbars div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}
 .rbars i{display:block;background:#2563eb;opacity:.55;border-radius:4px 4px 0 0;min-height:2px}
@@ -409,7 +441,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
   <!-- SETTINGS -->
   <section id="v-set" class="hidden">
     <div class="row" style="justify-content:space-between;margin-top:6px"><h2 style="margin:0;font-size:18px">Settings</h2><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" id="demoEnter" style="border-color:var(--accent);color:var(--accent)">▶ Demo</button><button class="btn sm" id="setDone">Done</button></span></div>
-    <div class="card">
+    <div class="card" id="progCard">
       <h2>Programs</h2>
       <div class="mute" style="margin:-6px 0 4px">What you're enrolled in. Turning one off stops its suggestions. Your history stays, and turning it back on picks up from your last session.</div>
       <div id="progList"></div>
@@ -419,7 +451,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
       <div class="mute" style="margin:-6px 0 4px">When you return to a program, suggestions start this much lighter: lifting weights and running miles. You can still change it each time in Fill my week.</div>
       <div id="gapList"></div>
     </div>
-    <div class="card">
+    <div class="card" id="profCard">
       <h2>Athlete profile</h2>
       <div class="srow" style="border-top:0"><span>Bodyweight<br><span class="mute" id="bwOn" style="font-size:12px"></span></span><span class="row" style="gap:6px;flex-wrap:nowrap"><input id="bwIn" type="number" inputmode="decimal" step="0.5" style="width:90px;text-align:right"> lb</span></div>
       <div class="mute" style="margin:2px 0 10px">Used for program phases (e.g. chin-ups start when your deadlift passes bodyweight). Update it any time.</div>
@@ -441,7 +473,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
       <h2>Privacy</h2>
       <div class="mute">Coach Sam can see everything you log here: sessions, notes, your schedule, your profile and your messages. That's how your coaching stays personal.</div>
     </div>
-    <div class="card">
+    <div class="card" id="syncCard">
       <h2>Sync</h2>
       <div id="syncTxt" class="mute"></div>
       <div class="row" style="margin-top:8px;justify-content:flex-end" id="syncBtns"></div>
@@ -456,7 +488,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
       <div class="srow" style="margin-top:8px;border-top:1px solid var(--line)"><span>Remind me to back up every 7 days</span><label class="sw"><input type="checkbox" id="bkRem"><i></i></label></div>
       <div class="srow"><span class="mute" id="wipeTxt"></span><button class="btn sm" id="wipe" style="color:var(--bad)">Clear this device</button></div>
     </div>
-    <div class="card">
+    <div class="card" id="aboutCard">
       <h2>About</h2>
       <div class="mute" id="aboutTxt"></div>
     </div>
@@ -557,7 +589,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.11.28";
+const APP_VERSION="2026.12.04";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -1665,7 +1697,7 @@ function renderFill(){
   }
 }
 $("fillCard").addEventListener("click",e=>{
-  if(e.target.closest("[data-goset]")){e.preventDefault();showTab("set");return}
+  if(e.target.closest("[data-goset]")){e.preventDefault();showTab("set");openSetCard("progCard");return}
   const b=e.target.closest("[data-rs]");if(!b)return;const prog=b.dataset.rs,g=programGap(prog);if(!g.tier)return;
   if(b.dataset.reset)delete sett.restart[prog];
   else sett.restart[prog]={since:g.last,pct:Math.max(-50,Math.min(20,g.pct+(+b.dataset.d)))};
@@ -1704,12 +1736,13 @@ function markBackedUp(){try{localStorage.setItem(LSB,todayISO())}catch(e){}rende
 function lastBackup(){try{return localStorage.getItem(LSB)}catch(e){return null}}
 function renderBackupNote(){
   const lb=lastBackup(),days=lb?Math.round((new Date(todayISO()+"T12:00")-new Date(lb+"T12:00"))/864e5):null;
+  setSum("bkCard",lb?`Last: ${days?`${days} day${days===1?"":"s"} ago`:"today"}`:"No backup yet");
   $("lastBk").textContent=lb?`Last backup: ${mday(lb)}${days?` (${days} day${days===1?"":"s"} ago)`:" (today)"}.`:"No backup made on this phone yet.";
   const nag=!DEMO&&sett.backupReminder&&!syncOn()&&entries.length>0&&(days===null||days>=7);
   $("storeNote").innerHTML=nag?`Your log is saved only on this phone. ${lb?`Last backup was ${days} days ago.`:"You haven't made a backup yet."} <a href="#" id="nagGo">Back up now</a>`:"";
   $("storeNote").classList.toggle("hidden",!nag);
 }
-$("storeNote").onclick=e=>{if(e.target.id==="nagGo"){e.preventDefault();showTab("set");$("bkCard").scrollIntoView({behavior:"smooth"})}};
+$("storeNote").onclick=e=>{if(e.target.id==="nagGo"){e.preventDefault();showTab("set");openSetCard("bkCard");$("bkCard").scrollIntoView({behavior:"smooth"})}};
 $("expDl").onclick=async()=>{
   const note=$("expNote"),name=`training-backup-${todayISO()}.json`,data=backupJSON();
   const file=new File([data],name,{type:"application/json"});
@@ -1753,7 +1786,28 @@ $("impFile").onchange=async e=>{
 };
 
 /* ---------- settings screen ---------- */
+/* Settings boxes are collapsed; tapping a header opens it and closes the others (docs/app/settings.md). */
+let openCard=null;
+function accInit(){
+  if(accInit.done)return;accInit.done=true;
+  document.querySelectorAll("#v-set>.card").forEach(c=>{const h=c.querySelector(":scope>h2");if(!h)return;
+    const bd=document.createElement("div");bd.className="accbd";while(h.nextSibling)bd.appendChild(h.nextSibling);
+    const hd=document.createElement("div");hd.className="acchd";hd.dataset.acc=c.id;
+    hd.innerHTML=`<b>${h.innerHTML}</b><span class="accsum" id="sum-${c.id}"></span><span class="chev">›</span>`;
+    h.replaceWith(hd);c.append(bd);c.classList.add("acc")});
+  $("v-set").addEventListener("click",e=>{const hd=e.target.closest(".acchd");if(!hd)return;
+openSetCard(openCard===hd.dataset.acc?null:hd.dataset.acc)});
+}
+function openSetCard(id){accInit();openCard=id;document.querySelectorAll("#v-set>.card.acc").forEach(c=>c.classList.toggle("open",c.id===id))}
+function setSum(id,html){accInit();const e=$("sum-"+id);if(e)e.innerHTML=html}
 function renderSettings(){
+  accInit();
+  const on=["ss","run"].filter(k=>sett.programs[k]).map(k=>k==="ss"?"Strength":"Running");
+  setSum("progCard",on.length?on.join(" · "):"None on");
+  setSum("gapCard",sett.restartPct.map(p=>(p<0?"−":"+")+Math.abs(p)).join(" / ")+"%");
+  setSum("profCard",sett.bw?`BW ${sett.bw} lb`:"Add bodyweight");
+  const rs=sett.equip.rest;setSum("eqCard",`${sett.equip.bar} lb bar · ${Math.floor(rs/60)}:${String(rs%60).padStart(2,"0")}`);
+  setSum("aboutCard",`v. ${APP_VERSION}`);
   $("progList").innerHTML=["ss","run"].filter(k=>!ATHLETE||sett.programs[k]).map(k=>{const last=lastSession(k),g=programGap(k),open=openProg===k;
     const desc=k==="ss"?"Workouts A and B, 3 a week":"Weekly miles and your long run";
     const lastTxt=last?`Last session: ${mday(last)}${g.tier?` (${g.label} ago)`:""}`:"No sessions yet";
@@ -1781,21 +1835,43 @@ function renderSettings(){
   renderSync();
 }
 let openProg=null;
-$("progList").addEventListener("click",e=>{const h=e.target.closest("[data-pinfo]");if(!h)return;openProg=openProg===h.dataset.pinfo?null:h.dataset.pinfo;renderSettings()});
+$("progList").addEventListener("click",e=>{
+  const ph=e.target.closest("[data-ph]");if(ph){const i=+ph.dataset.ph;openPhase=openPhase===i?null:i;renderSettings();return}
+  const ps=e.target.closest("[data-psub]");if(ps){openSub[ps.dataset.psub]=!openSub[ps.dataset.psub];renderSettings();return}
+  const h=e.target.closest("[data-pinfo]");if(!h)return;openProg=openProg===h.dataset.pinfo?null:h.dataset.pinfo;renderSettings()});
+/* Program guide in Settings (docs/app/settings.md). Phases, workouts and pattern open on tap. */
+let openPhase=null;const openSub={};
+const lvlMeter=(f,a,b)=>`<div class="meter"><i style="width:${Math.round(Math.max(.03,Math.min(1,f))*100)}%"></i></div><div class="n"><span>${a}</span><span>${b}</span></div>`;
+function lvlBox(i,ph){ // what it takes to reach phase i
+  if(i===0)return "";
+  const bw=sett.bw,T=["","Finish 6 workouts","Deadlift above bodyweight","Bench at 70% of bodyweight","Squat at bodyweight"][i];
+  if(i<=ph){const d=i===ph&&sett.ssPhase&&sett.ssPhase.since?` · ${mday(sett.ssPhase.since)}`:"";
+    return `<div class="lvl got"><div class="k">✓ LEVELED UP${esc(d.toUpperCase())}</div><div class="t">${T}</div></div>`}
+  let m;
+  if(i===1){const n=entries.filter(isSS).length;m=lvlMeter(n/6,`${n} done`,n>=6?"Goal reached ✓":`Goal 6 · ${6-n} to go`)}
+  else if(!bw)m=`<div class="mute" style="margin-top:4px">Add your bodyweight in Athlete profile to track this.</div>`;
+  else{const L=["","","Deadlift","Bench Press","Squat"][i],cur=bestDone(L),goal=i===3?Math.ceil(.7*bw):bw,hit=i===2?cur>bw:cur>=goal;
+    m=lvlMeter(hit?1:cur/goal,`${SHORTN[L]||L} best: ${cur} lb`,hit?"Goal reached ✓":i===2?`Goal: over ${bw} lb`:`Goal ${goal} lb · ${goal-cur} to go`)}
+  return `<div class="lvl"><div class="k">⬆ LEVEL UP</div><div class="t">${T}</div>${m}</div>`+
+    (i>ph+1?`<div class="mute" style="margin-top:6px">🔒 Unlocks after ${SS_PHASES[i-1].name}. Phases go in order.</div>`:"");
+}
+const psub=(key,title,sum,body)=>`<div class="psub${openSub[key]?" open":""}"><div class="psubh" data-psub="${key}"><span>${title}</span><span class="mute">${sum}</span><span class="chev">›</span></div><div class="pbody">${body}</div></div>`;
 function progInfo(k){
   if(k==="ss"){
     const col=(L,c)=>`<div class="wkt" style="--c:${c}"><b>Workout ${L}</b>${WK[L].map(n=>{const w=sett.programs.ss?liftTarget(n):null,sr=isBWX(n)?(w>0?"3×8":"3×max"):n==="Deadlift"?"1×5":n==="Power Clean"?"5×3":"3×5";
       return `<div><span>${esc(SHORT[n]||n)} ${sr}</span><span>${isBWX(n)?(w>0?"+"+w:""):(w||"")}</span></div>`}).join("")}</div>`;
     const strip=(lbl,seq)=>`<span class="mute">${lbl}</span>`+["M","T","W","T","F","S","S"].map((d,i)=>{const L=seq[i];return `<i class="${L?L.toLowerCase():""}">${L||d}</i>`}).join("");
     const ph=curPhase(),bw=sett.bw;
-    const trig=i=>i===0?"Start":i===1?"After 6 workouts":i===2?`Deadlift above bodyweight${bw?` (${bw} lb)`:""}`:i===3?`Bench at 70% of bodyweight${bw?` (${Math.round(bw*0.7)} lb)`:""}`:`Squat at bodyweight${bw?` (${bw} lb)`:""}`;
-    const phases=`<div class="rules" style="flex-direction:column;align-items:stretch">${SS_PHASES.map((P,i)=>`<span style="border-radius:10px;${i===ph?"border-color:var(--accent);background:var(--accent-soft)":i<ph?"opacity:.6":""}">
-      <b>${i<ph?"✓ ":i===ph?"● ":""}${P.name}</b> · ${esc(P.what)}<br><span class="mute" style="font-size:12px">${esc(trig(i))}</span></span>`).join("")}</div>
+    const phases=`<div class="phs">${SS_PHASES.map((P,i)=>{const op=openPhase===i;
+      return `<div class="phx ${i<ph?"done":i===ph?"cur":"fut"}${op?" open":""}"><div class="phh" data-ph="${i}"><b>${P.name}</b>${i===ph?`<span class="phtag">YOU'RE HERE</span>`:i>ph?"<span>🔒</span>":""}<span class="chev">›</span></div>
+        ${op?`<div class="phb">${esc(P.what)}.${i===0?" Where everyone starts.":""}${lvlBox(i,ph)}</div>`:""}</div>`}).join("")}</div>
       ${!bw&&ph>=1&&ph<4?`<div class="mute" style="margin-top:6px">Add your bodyweight in Athlete profile so the next phase can start.</div>`:""}`;
-    return `<div class="pinfo"><h4>You're in ${SS_PHASES[ph].name}</h4>${phases}<h4>Two workouts, alternating</h4><div class="wkts">${col("A","#ea580c")}${col("B","#9a3412")}</div>
-      <div class="mute" style="margin-top:4px">${sett.programs.ss?"Right column: your next weights. ":""}Sets × reps are work sets.</div>
-      <h4>3 days a week, never two in a row</h4><div class="wstrip">${strip("Wk 1",["A","","B","","A","",""])}${strip("Wk 2",["B","","A","","B","",""])}</div>
-      <h4>Adding weight</h4><div class="rules"><span>Squat +5 every session</span><span>Deadlift +5 every session</span>${loadStep()<=2.5?`<span>Bench +5, then +2.5 at 185</span><span>Press +5, then +2.5 at 115</span>`:`<span>Bench +5</span><span>Press +5</span><span>(+2.5 steps need 1.25 lb plates)</span>`}<span>Power Clean +5</span><span>Missed reps → repeat</span><span>3 misses → −10%</span></div></div>`;
+    return `<div class="pinfo"><h4>Phases</h4>${phases}
+      ${psub("ssw","Workouts A &amp; B",sett.programs.ss?"your next weights":"3 lifts each",`<div class="wkts">${col("A","#ea580c")}${col("B","#9a3412")}</div>
+        <div class="mute" style="margin-top:4px">${sett.programs.ss?"Right column: your next weights. ":""}Sets × reps are work sets.</div>`)}
+      ${psub("ssp","Weekly pattern","3 days, never two in a row",`<div class="wstrip">${strip("Wk 1",["A","","B","","A","",""])}${strip("Wk 2",["B","","A","","B","",""])}</div>`)}
+      <h4 style="margin-top:14px">Adding weight</h4><div class="addw"><span><b>+5 lb</b> each lift, every session</span><span><b>3 misses</b> in a row = <b>−10%</b></span></div>
+      <div class="mute" style="margin-top:6px">Missed reps? Repeat the weight next time.${loadStep()<=2.5?" With 1.25 lb plates, bench and press switch to +2.5 at 185 and 115.":""}</div></div>`;
   }
   const t=todayISO(),ws=addDays(weekStart(t),-7),w=weekRuns(ws,t),mi=sumMi(w),lr=longRunDow();
   const mx=Math.max(1,...w.map(x=>x.runs.reduce((a,r)=>a+r.dist,0)));
@@ -1804,7 +1880,7 @@ function progInfo(k){
     <div class="mute" style="margin-top:4px">Darker bar = your long-run day (${DOWS[lr]}). Most other runs are easy.</div>
     <h4>Each week, choose</h4><div class="vol"><div><b>−20%</b>Decrease</div><div><b>Same</b>Maintain</div><div><b>+15% / +10%</b>Increase</div></div>
     <div class="mute" style="margin-top:4px">Increase is +15% under 20 mi a week, +10% at 20 mi or more.</div>
-    <h4>Rules</h4><div class="rules"><span>One long run a week</span><span>20+ mi: choose more miles or faster</span><span>Faster = one speed run ~10% harder</span><span>No speed run on or before the long run</span></div></div>`;
+    ${psub("runr","Rules","long run, speed work",`<div class="rules"><span>One long run a week</span><span>20+ mi: choose more miles or faster</span><span>Faster = one speed run ~10% harder</span><span>No speed run on or before the long run</span></div>`)}</div>`;
 }
 $("progList").onchange=e=>{const c=e.target.closest("[data-prog]");if(!c)return;const k=c.dataset.prog;
   if(!c.checked&&!confirm(`Turn off ${PROG_NAME[k]}?\n\nIts suggestions stop. Your history stays, and turning it back on picks up from your last session.`)){c.checked=true;return}
@@ -1909,6 +1985,7 @@ function renderSync(){
     public:["","Public demo: sample data lives only in this browser. Nothing is sent to a server."],
     idle:["",sync.started?`Last synced ${when}.`:"Sync isn't set up yet. Your data is on this device only."]}[syncState]||["",""];
   $("syncTxt").innerHTML=`<span class="syncdot ${m[0]}"></span>${m[1]}`;
+  setSum("syncCard",`<span class="syncdot ${m[0]}"></span>`+({ok:"Synced",syncing:"Syncing…",offline:"Offline",signin:"Signed out",error:"Retrying",notsetup:"This device only",demo:"Off in demo",public:"Off in demo"}[syncState]||(sync.started?"Synced":"This device only")));
   $("syncBtns").innerHTML=syncState==="signin"?`<button class="btn sm pri" id="syncIn">Sign in again</button>`
     :syncState!=="notsetup"&&sync.started?`<button class="btn sm" id="syncNow">Sync now</button>`:"";
   if(syncState==="signin"&&!$("storeNote").dataset.sync){$("storeNote").dataset.sync="1";$("storeNote").innerHTML=`Sync is signed out. <a href="#" id="syncIn2">Sign in again</a>`;$("storeNote").classList.remove("hidden")}

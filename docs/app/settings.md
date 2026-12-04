@@ -1,11 +1,19 @@
 # Settings
 
 ## Settings (stage A) and later
-- Now: Programs (tap a name for a quick visual guide: Starting Strength = Workout A/B cards
-  with your next weights, a 2-week A/B calendar strip, progression rules; Running = last week's
-  miles by day with the long-run day highlighted, the weekly choices, rules); Coming back after
-  a break; Athlete profile (moved from Coach); Sync; Backup & data (moved from History; reminder
-  on/off; clear this device); About.
+- Every box (Programs, Coming back after a break, Athlete profile, Equipment & rest, Privacy in the
+  athlete view, Sync, Backup & data, About) starts **collapsed** as one row with a short summary on
+  opens it and closes the others. Links into Settings ("Back up now", "Turn one on in Settings")
+  open the right box.
+- Programs: tap a name for its guide.
+  - Starting Strength: **Phases** as short rows (Prep, Phase 1–4). Finished ✓, yours highlighted
+    "YOU'RE HERE", later ones 🔒 (still tappable to read; the lock means phases go in order). Tap a
+    phase: what it adds + a **LEVEL UP** goal. Future phase: gold box with a progress bar from the
+    best successful lift (e.g. "Bench best: 155 lb · Goal 161 lb · 6 to go"; needs bodyweight).
+    Reached phase: green "✓ Leveled up" (with the date for your current phase). One phase open at a time.
+  - Then "Workouts A & B" (next weights) and "Weekly pattern" as collapsed rows, and **Adding
+    weight** as two lines: "+5 lb each lift, every session" and "3 misses in a row = −10%".
+  - Running: last week's miles by day (long-run day highlighted), the weekly choices; Rules collapsed.
 - The open tab is kept in the address (#plan, #prog, #set…) so a refresh stays on it.
 - Later, when needed: units (kg/km), smallest plate, light/dark override. Stage B: account,
   my coach, notifications, Claude assistant. Stage C: connected devices, billing.
