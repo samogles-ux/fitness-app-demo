@@ -3,6 +3,7 @@
 How the app is built, where data lives, and how devices sync.
 
 ## How it's built (stage 1)
+- Hosting: a Cloudflare Worker named `fitness-app`, deployed
   automatically from `main` on GitHub. It serves `app/` and runs `worker/index.js` for `/api/*`.
 - `worker/index.js`: the server piece. Saves/loads data in a Cloudflare D1 database (binding
   `DB`, table `records`: user, kind entry|plan|meta, id, data JSON, updated, deleted, seq).
