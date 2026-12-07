@@ -1,11 +1,11 @@
-# Plan
+# Training tab (was Plan)
 
-## Plan
-- List view by default, Calendar optional. Completed hidden with "Show last 3 days". Claude's draft plan always previews
-  before replacing anything.
+## Schedule
+- Calendar / one-week List of everything planned and logged; see `tabs.md` → Training. Coach tools below
+  it are collapsed until tapped. Drafts (Fill my week, Plan a month) always preview before changing anything.
 
 ## Plan a month (running, coach tool; built Dec 6, 2026)
-Rules: `docs/programs/running.md`. Card at the top of Plan; hidden in the athlete view and when
+Rules: `docs/programs/running.md`. Collapsed card under the schedule on Training; hidden in the athlete view and when
 Running is off. Needs goal, run days and long-run day (Settings → Programs → Running; a button opens it).
 - Setup: Starts (a Monday; default the next Monday, or the Monday after the last saved month; ‹ › by
   week), shape (3 building + 1 lighter), goal and range, phase, run days, **Starting from** (weekly miles
@@ -23,7 +23,7 @@ Running is off. Needs goal, run days and long-run day (Settings → Programs →
 - **Save month** adds the runs to the plan (tagged with the month) and keeps a copy as first saved.
 
 ## Planned vs done (running, coach; built)
-Card at the bottom of Plan (not in the athlete view), one month at a time (‹ ›; default the month
+Collapsed card at the bottom of Training (not in the athlete view), one month at a time (‹ ›; default the month
 containing today). Week rows: planned (as first saved) vs done (all logged runs that week); a % once a
 week is over. Tap a week: each planned run → Done (miles · pace), moved (new day), Missed, Removed or
 Upcoming, plus runs that weren't planned. Summary: miles, runs done, average feel. **Changes since saved**:
@@ -36,7 +36,7 @@ In stage B this is what the coach view, notifications and the Claude connector r
 - Opens with no week selected and only the week buttons showing; picking This week / Next
   week reveals the Starting Strength section and Suggest (tap the selected week again to close it).
   The week choice isn't remembered; the strength choice is.
-- Plan tab: drafts the empty days of this week or next week; always a preview, and it only
+- Training tab: drafts the empty days of this week or next week; always a preview, and it only
   adds to empty days (never replaces planned sessions).
 - Starting Strength choice: **Decrease** (~10% lighter than last session, rounded),
   **Maintain** (same weights as last session), **Increase** (normal progression rules). Saved

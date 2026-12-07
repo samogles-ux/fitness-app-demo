@@ -9,6 +9,20 @@
 - Saving a planned session from the Log tab stays on the Log tab.
 - Editing an entry overwrites it (no duplicate).
 
+## Weight box (Log tab and quick log; Dec 7, 2026)
+- Weight is a box with **lb inside** and − / + buttons either side (no number spinners). − / + step by the
+  smallest jump you can load (2 × your smallest plate: 5 lb by default); you can also type any value.
+  Same box on "Sets at another weight" blocks. Sets / Reps are plain number boxes (no spinners).
+
+## Quick log (Training tab; Dec 7, 2026)
+- Log it / Edit from a session on Training opens **the same Log form** in a sheet, so it can't drift from
+  the Log tab: exercises, add/remove exercises, set bubbles (tap, 0, hold to type), "N of M sets count",
+  Sets at another weight, notes, feel; runs/walks/rucks/cycles with their fields.
+- Left out on purpose (owner): the **plate line** and the **rest timer**. The Log tab is for logging live
+  in the gym between sets; the quick log is for "I forgot to log, quick log after the fact".
+- Also no "Change activity" there. Save or Cancel returns to the session's sheet. If the Log tab already
+  has a form open, it says to finish or cancel that first (nothing is overwritten).
+
 ## Set bubbles and "Sets at another weight" (built)
 - One round bubble per set, filled with the target reps. Tap = one rep fewer; 0 = not attempted
   (dashed empty circle); tap a 0 = full again. Hold (~½ s) = a number box to type any value,
@@ -25,7 +39,7 @@
   hit; missing reps and dropping weight = miss (weight repeats); going heavier still progresses.
 - Every set with ≥1 rep in any block counts toward muscle groups; estimated 1RM = best set in any
   block, any session (Progress "Best est. 1RM" uses it too).
-- History: "Squat 3×5 @ 175" when all reps hit as planned; otherwise "Power Clean 135: 3, 1 · 115: 3×3".
+- Lists (Progress details, older views): "Squat 3×5 @ 175" when all reps hit as planned; otherwise "Power Clean 135: 3, 1 · 115: 3×3".
 - No warm-up sets: the app only logs work sets (decided).
 
 ## Plate calculator, rest timer, equipment (built)
@@ -56,5 +70,5 @@
 
 ## Feel score
 - Optional 1–5 tap on every session ("How did you feel?"), saved as `feel` on the entry.
-- Shown in History. Not used for recommendations yet (later: a "Today check" that also uses
+- Shown in the session sheet on Training. Not used for recommendations yet (later: a "Today check" that also uses
   Garmin data).

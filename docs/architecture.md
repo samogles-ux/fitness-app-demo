@@ -22,7 +22,7 @@ How the app is built, where data lives, and how devices sync.
   Settings also hold `run: {goal, days:[0–6, Mon=0], long}` (Running goal, run days, long-run day).
 - Backup file: `training-backup-YYYY-MM-DD.json` =
   `{app:"training-log-coach", format:1, exportedAt, counts, ctx, settings, blocks, entries, plans}`.
-  History → Restore loads one (replaces everything on the device after confirming).
+  Settings → Backup & data → Restore loads one (replaces everything on the device after confirming).
 - `tlc_sync_v1`: sync state (cursor, queued changes, user email).
 - No Coach tab and no "Plan with Claude" (removed; the old code is in git history and in
   `original/`). The athlete profile text is kept in Settings.

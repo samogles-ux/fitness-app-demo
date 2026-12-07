@@ -8,8 +8,9 @@
 - In demo: sync is off (nothing reaches the server or your real keys); Settings → Sync says so.
   Everything else works for real on the copy (log, delete, edit, reset lifts…).
 - Demo is the athlete view (`ATHLETE` flag; in stage B athletes' own accounts use the same view):
-  - Tabs: Log · **Schedule** (the Plan tab renamed) · Progress · History. Schedule = list/calendar,
-    + Add, edit/move/delete anything, but **no Fill my week** (coach tool).
+  - Tabs: Log · **Schedule** (the Training tab renamed) · Progress. Schedule = calendar / one-week list,
+    tap a session to log, edit, move or delete it, + Add, but **no coach tools** (Plan a month, Fill my week,
+    Planned vs done).
   - Athletes have full control: change distances, sets, reps, weights, reset lifts. Plans they add
     are tagged "added by you", plans they edit "changed by you" (`plan.by` = "added"|"changed");
     the coach view shows "… by athlete". The original values aren't kept (owner: the tag is enough).

@@ -14,7 +14,7 @@ view. Everything stays in your browser; **Reset** starts over.
   <img src="screenshots/progress.png" width="230" alt="Progress: lift targets and chart">
 </p>
 <p>
-  <img src="screenshots/plan.png" width="230" alt="Plan: Fill my week suggestions">
+  <img src="screenshots/training.png" width="230" alt="Training: calendar of planned and done sessions">
   <img src="screenshots/program.png" width="230" alt="Program guide with phases">
   <img src="screenshots/messages.png" width="230" alt="Athlete view: messages with the coach">
 </p>
@@ -29,13 +29,15 @@ view. Everything stays in your browser; **Reset** starts over.
   (e.g. chin-ups are added once the deadlift passes bodyweight).
 - **Plate calculator and rest timer.** "Each side: 45 · 25", with only the plates you own, and a
   rest timer that survives closing the app.
-- **Plans the week.** "Fill my week" drafts runs and lifts for empty days: increase, maintain or
-  decrease running volume (10–15% rules, long-run day detected from history, optional speed work),
-  three non-consecutive lifting days, always as a preview first.
+- **One Training tab for plans and history.** A calendar (or one week at a time) showing planned, done,
+  missed and unplanned sessions. Tap one to log it after the fact, edit, move or delete it.
+- **Plans ahead.** "Plan a month" drafts four weeks of running (three building weeks and a lighter
+  one, optional speed work), and "Fill my week" adds three non-consecutive lifting days. Both
+  always show a preview first.
 - **Progress.** Lift charts with estimated 1RM, weekly hard sets per muscle group against a ~10-set
-  target, weekly running miles, and history with activity and program filters.
+  target and weekly running miles.
 - **Athlete view.** What a coached athlete sees: their schedule (editable, with "changed by you" tags),
-  progress, history, program guides, and messages with the coach.
+  progress, program guides, and messages with the coach.
 - **Works like an app.** Installs to the phone's home screen, works offline, and syncs between devices.
 
 ## How it's built
