@@ -13,7 +13,14 @@
     Reached phase: green "✓ Leveled up" (with the date for your current phase). One phase open at a time.
   - Then "Workouts A & B" (next weights) and "Weekly pattern" as collapsed rows, and **Adding
     weight** as two lines: "+5 lb each lift, every session" and "3 misses in a row = −10%".
-  - Running: last week's miles by day (long-run day highlighted), the weekly choices; Rules collapsed.
+  - Running (rebuilt Dec 6, 2026): 1. goal (Start running, General fitness, 5K, 10K, Half marathon,
+    Marathon, with its weekly-mile range) → 2. how many days (only the counts the goal allows; tapping
+    one sets a default pattern, long run Saturday) → which days (tap to add, tap again = long run, tap the
+    long run to remove). Then the phases with "YOU'RE HERE" (Starting to run / Building base /
+    Building speed / Race taper, later) and a NEXT box ("Last week 21 mi · Goal 30 mi") in Building
+    base; "How the plan works" collapsed. Same questions, in the same order, as future onboarding.
+    Changing run days is added to the change log of any current or future month (coach sees it in
+    Planned vs done).
 - The open tab is kept in the address (#plan, #prog, #set…) so a refresh stays on it.
 - Later, when needed: units (kg/km), smallest plate, light/dark override. Stage B: account,
   my coach, notifications, Claude assistant. Stage C: connected devices, billing.

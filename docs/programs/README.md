@@ -8,7 +8,7 @@ and that file is the source of truth: change the file first, then the app code.
 | Program | File | Status |
 |---|---|---|
 | Starting Strength (with Prep phase, chin-ups, dips, light squat day) | `starting-strength.md` | Built |
-| Running (weekly volume, long run, speed) | `running.md` | Built |
+| Running (goal distance, run days, coach-planned months, lighter 4th week, speed) | `running.md` | Built |
 
 ## Designing or changing a program (a "program chat")
 

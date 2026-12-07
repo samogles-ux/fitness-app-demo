@@ -18,9 +18,10 @@ How the app is built, where data lives, and how devices sync.
   artifact used as its fallback: `tlc_entries_v1`, `tlc_plans_v1`, `tlc_ctx_v1`.
   `tlc_lastbackup_v1` holds the date of the last backup download. `tlc_settings_v1` holds
   settings (programs, restart percentages, restart overrides, backup reminder);
-  `tlc_fill_v1` remembers the Fill my week choices.
+  `tlc_fill_v1` remembers the Fill my week choices. `tlc_blocks_v1` holds the saved running months.
+  Settings also hold `run: {goal, days:[0–6, Mon=0], long}` (Running goal, run days, long-run day).
 - Backup file: `training-backup-YYYY-MM-DD.json` =
-  `{app:"training-log-coach", format:1, exportedAt, counts, ctx, settings, entries, plans}`.
+  `{app:"training-log-coach", format:1, exportedAt, counts, ctx, settings, blocks, entries, plans}`.
   History → Restore loads one (replaces everything on the device after confirming).
 - `tlc_sync_v1`: sync state (cursor, queued changes, user email).
 - No Coach tab and no "Plan with Claude" (removed; the old code is in git history and in
@@ -40,12 +41,17 @@ How the app is built, where data lives, and how devices sync.
   (older runs may also have `hr`, `rpe`, `elev`).
 - Planned: `{id, date, act, workout:"A"|"B"|"", kind, dist, sec, notes, done, entryId, order}`; planned lifts
   also have `program:"ss"` and `ss:"inc"|"hold"|"dec"` (the week's strength choice, applied when logged).
+  Runs saved by Plan a month also have `block` (the month's id).
+- Running month (block): `{id, start (a Monday), goal, days, long, savedAt, runs:[{planId, date, kind, dist,
+  notes}] (as first saved, never changed), log:[{at, by:"coach"|"athlete", what:"moved"|"edited"|"removed"|
+  "added"|"days", text}]}`. Synced as `meta` records with id `block:<id>`. Planned vs done compares
+  `runs` with the current plans and logged runs; "missed" is worked out, not logged.
 
 ## Sync between devices
 - Every change is queued and sent to /api/sync (about a second later, on open, when back
   online, when the app comes to the front, and every minute). The reply brings everything
   changed elsewhere. Works offline; queued changes go up later.
-- Each session, plan, the profile text and settings sync separately; if the same one is edited
+- Each session, plan, running month, the profile text and settings sync separately; if the same one is edited
   on two devices before syncing, the newer edit wins. Deletes sync too.
 - First sync on a device offers everything it has but anything already online wins; an empty
   device just downloads. Restore from file replaces everything and syncs it to other devices.

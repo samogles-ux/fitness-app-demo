@@ -4,29 +4,48 @@
 - List view by default, Calendar optional. Completed hidden with "Show last 3 days". Claude's draft plan always previews
   before replacing anything.
 
-## Fill my week (rule-based recommendations)
+## Plan a month (running, coach tool; built Dec 6, 2026)
+Rules: `docs/programs/running.md`. Card at the top of Plan; hidden in the athlete view and when
+Running is off. Needs goal, run days and long-run day (Settings → Programs → Running; a button opens it).
+- Setup: Starts (a Monday; default the next Monday, or the Monday after the last saved month; ‹ › by
+  week), shape (3 building + 1 lighter), goal and range, phase, run days, **Starting from** (weekly miles
+  from the week before the start, logged + planned; after a break the last running week scaled by the
+  restart %; editable), **Grow each building week by** (default 10%, 0–20% in 5s; at least +1 mi),
+  **Speed workout** on the medium-long run: None / Tempo / Intervals / Hills (only weeks of 20+ mi).
+- Draft (a preview): 4 weeks as a grid. Shape: easy runs, the medium-long run (2nd run of the week),
+  the long run (weights 1 : 1.5 : 2, whole miles; extra miles go a mile at a time to the shortest easy
+  run, never past the medium-long). Speed workouts: "2 easy · 3 tempo · 2 easy" (1 mi warm-up/cool-down
+  under 6 mi). Lighter week = −20% of week 3: easy runs stay, the miles come off the two longer runs.
+- Runs already planned (not done) in those weeks: **Keep** (default; the draft fills around them, shown
+  dashed) or **Replace**. Logged runs in those weeks show as logged.
+- Tap a run to change type, miles or the note, or remove it; tap an empty day to add a run. Warnings
+  (never blocking): single-run guard, speed workout in a week under 20 mi, fewer runs than the goal needs.
+- **Save month** adds the runs to the plan (tagged with the month) and keeps a copy as first saved.
+
+## Planned vs done (running, coach; built)
+Card at the bottom of Plan (not in the athlete view), one month at a time (‹ ›; default the month
+containing today). Week rows: planned (as first saved) vs done (all logged runs that week); a % once a
+week is over. Tap a week: each planned run → Done (miles · pace), moved (new day), Missed, Removed or
+Upcoming, plus runs that weren't planned. Summary: miles, runs done, average feel. **Changes since saved**:
+moved / edited / removed / added runs and run-day changes (who and when), plus missed runs.
+In stage B this is what the coach view, notifications and the Claude connector read.
+
+## Fill my week (strength only since Dec 6, 2026)
+- Running moved to Plan a month; Fill my week now suggests lifts only and is hidden when Starting
+  Strength is off (and in the athlete view).
 - Opens with no week selected and only the week buttons showing; picking This week / Next
-  week reveals the program sections and Suggest (tap the selected week again to close it).
-  The week choice isn't remembered; the running/strength choices are.
+  week reveals the Starting Strength section and Suggest (tap the selected week again to close it).
+  The week choice isn't remembered; the strength choice is.
 - Plan tab: drafts the empty days of this week or next week; always a preview, and it only
-  adds to empty days (never replaces planned sessions). "Up next" points to it when days are empty.
-- Base week = the week before the one being filled (logged runs, plus still-planned runs for
-  days not yet past). It sets both the mileage and the shape of the week.
-- Running choice, buttons in this order: **Decrease** (−20%), **Maintain** (same volume and
-  same runs by weekday), **Increase** (+15% of the base week if it was under 20 mi, +10% if
-  it was 20 mi or more).
-- If the base week is 20 mi or more, Increase offers **More miles** or **Faster**. Faster keeps
-  the volume and makes one run a speed workout ~10% harder than the last one (same kind;
-  ~10% more distance at speed effort, since runs don't record time).
-- Miles already logged or planned that week count toward the target; the rest is spread over
-  empty days in proportion to the base week's runs on those weekdays (0.5 mi steps, min 1 mi).
-- Long-run day is detected from history (weekday of the longest run over the last 4 weeks).
-- No speed workout on the long-run day or the day before it.
-- Starts with "You're enrolled in …" and has one section per enrolled program.
-- Starting Strength choice, same order: **Decrease** (~10% lighter than last session, rounded),
+  adds to empty days (never replaces planned sessions).
+- Starting Strength choice: **Decrease** (~10% lighter than last session, rounded),
   **Maintain** (same weights as last session), **Increase** (normal progression rules). Saved
   on each planned lift and applied when it's logged; the preview shows expected weights
   (Increase assumes all reps hit). Chin-ups keep their added weight.
 - Lifting: Starting Strength, always 3 per week, never 2 days in a row (checks next to the
   week's edges too), prefers the weekdays you've lifted on lately, continues the A/B rotation.
 - Walks, rucks and cycles aren't suggested; add them by hand.
+
+## Schedule labels (athlete and coach)
+- Above the schedule: goal and phase, e.g. "Half marathon · Building base".
+- The 4th week of a saved month shows **Lighter week** in its header.

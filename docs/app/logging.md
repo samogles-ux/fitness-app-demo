@@ -2,8 +2,10 @@
 
 ## Log form
 - Strength form: exercises, notes and feel only (bodyweight, sleep and session RPE removed).
-- Activity is a dropdown. Run/Walk/Ruck: type, distance, notes (Ruck adds pack weight).
-  Cycle: type, time, power, notes.
+- Activity is a dropdown. Run: type, distance, optional time (shows the pace, e.g. "Pace 8:08/mi"),
+  notes. Walk/Ruck: type, distance, notes (Ruck adds pack weight). Cycle: type, time, power, notes.
+- Time boxes add the colons: 5830 → 58:30, 10510 → 1:05:10 (when you leave the box or save).
+- Logged runs always keep the real distance run, whatever was planned.
 - Saving a planned session from the Log tab stays on the Log tab.
 - Editing an entry overwrites it (no duplicate).
 

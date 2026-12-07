@@ -21,7 +21,11 @@
     line. In demo it starts with a sample conversation (only the newest coach message unread) and
     sending adds messages on the phone only; real messaging needs stage B accounts.
   - No separate "note for coach": all notes are visible to the coach (covered by the privacy note).
-- Stage B follow-ups (decided): no notifications for athlete edits/skips/resets; the owner will get
-  summaries from Claude (e.g. a "summarize athlete" skill) once athlete data is connected.
+- Running (Dec 6, 2026): no Plan a month and no Planned vs done (coach tools). The schedule shows
+  "Half marathon · Building base" and "Lighter week". Athletes can change their goal and run days in
+  the Running guide (until onboarding); the change is logged for the coach.
+- Stage B follow-ups: athlete changes to planned runs and run days now go in each month's change log,
+  athlete edits"). No automatic re-planning. Summaries from Claude (e.g. a "summarize athlete" skill)
+  once athlete data is connected.
   Later (after stage C): form-check photos/videos in messages; links from program guides to
   articles and YouTube form videos.
