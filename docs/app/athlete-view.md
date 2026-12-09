@@ -7,7 +7,8 @@
   every screen; a refresh stays in demo; **Exit** deletes every `tlc_demo_*` key and reloads.
 - In demo: sync is off (nothing reaches the server or your real keys); Settings → Sync says so.
   Everything else works for real on the copy (log, delete, edit, reset lifts…).
-- Demo is the athlete view (`ATHLETE` flag; in stage B athletes' own accounts use the same view):
+- Demo is the athlete view (`ATHLETE` flag). Since Dec 9, 2026 athletes' own accounts use the same view
+  (see `coach.md`), except: no ▶ Demo button, no Messages until stage B step 3, programs set by the coach.
   - Tabs: Log · **Schedule** (the Training tab renamed) · Progress. Schedule = calendar / one-week list,
     tap a session to log, edit, move or delete it, + Add, but **no coach tools** (Plan a month, Fill my week,
     Planned vs done).

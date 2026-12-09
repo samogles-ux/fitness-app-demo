@@ -7,20 +7,33 @@ How the app is built, where data lives, and how devices sync.
   automatically from `main` on GitHub. It serves `app/` and runs `worker/index.js` for `/api/*`.
 - `worker/index.js`: the server piece. Saves/loads data in a Cloudflare D1 database (binding
   `DB`, table `records`: user, kind entry|plan|meta, id, data JSON, updated, deleted, seq).
-  Who you are comes from Cloudflare Access (email one-time-code login in front of the whole
-  site); every /api request's Access token is verified (team domain + AUD in `wrangler.jsonc`
-  vars). Fails closed: no valid token, no data. `DEV_USER` works only on localhost for testing.
+  Who you are comes from Cloudflare Access in front of the whole site: sign in with Google, or
+  the emailed code (One-time PIN) as backup; sessions last 1 month. Who may enter is the Access
+  policy "Allowed people" (a list of email addresses; Add athlete edits it). Every /api request's Access
+  token is verified (team domain + AUD in `wrangler.jsonc` vars). Fails closed: no valid token, no data.
+  `DEV_USER` (and an `x-dev-user` header) work only on localhost for testing.
+- Roles (stage B, see `docs/app/coach.md`): coach = secret `COACH_EMAIL`; athletes = D1 table `people`
+  (email, name, alias, programs JSON, added, agreed, agreed_ver, seen, removed). Everyone else: 403
+  `not_on_list`. Athletes get 403 `needs_agreement` until they agree. API: `GET /api/me`,
+  `POST /api/agree`, `POST /api/sync`; coach only: `GET|POST /api/coach/athletes`, `POST /api/coach/remove`,
+  `GET /api/coach/check`. POSTs from other websites are refused (Origin check).
+- Private secrets (Worker → Settings → Variables and Secrets; never in the repo): `COACH_EMAIL`,
+  `CF_API_TOKEN` (Access: Policies — Read + Edit; lets Add athlete/Remove edit "Allowed people",
+  found by the name in the `ACCESS_POLICY_NAME` var; account in the `CF_ACCOUNT_ID` var).
 - Local testing: `wrangler dev -c wrangler.local.jsonc` (git-ignored) with a local database.
 - `app/` is the whole app and the only folder that gets hosted:
   - `index.html`: layout, styling and JavaScript in one file. No libraries; charts are
     hand-drawn SVG.
   - `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable and work offline.
+  - `privacy.html`: the privacy policy, the only page anyone can open without signing in (an Access
+    "Bypass" application for the path `/privacy`). Served at `/privacy`. Google's sign-in setup links to it.
 - Each device keeps a working copy in the browser's `localStorage`, under the same keys the
   artifact used as its fallback: `tlc_entries_v1`, `tlc_plans_v1`, `tlc_ctx_v1`.
   `tlc_lastbackup_v1` holds the date of the last backup download. `tlc_settings_v1` holds
   settings (programs, restart percentages, restart overrides, backup reminder);
   `tlc_fill_v1` remembers the Fill my week choices. `tlc_blocks_v1` holds the saved running months.
   Settings also hold `run: {goal, days:[0–6, Mon=0], long}` (Running goal, run days, long-run day).
+  `tlc_me_v1` remembers who's signed in (`/api/me`: email, role, and for athletes name, alias, programs, agreed).
 - Backup file: `training-backup-YYYY-MM-DD.json` =
   `{app:"training-log-coach", format:1, exportedAt, counts, ctx, settings, blocks, entries, plans}`.
   Settings → Backup & data → Restore loads one (replaces everything on the device after confirming).

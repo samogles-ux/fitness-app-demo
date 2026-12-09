@@ -407,14 +407,38 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 .wtag{color:var(--good);text-transform:none;letter-spacing:0;margin-left:6px}
 .meter.run{background:color-mix(in srgb,var(--a-run) 15%,var(--card))}.meter.run i{background:var(--a-run)}
 .rpace{font-size:13px;color:var(--a-run);font-weight:600;margin-top:4px}
+/* coach menu, Add athlete, first sign-in (stage B step 1) */
+.hl{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.drscrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(340px,86vw);background:var(--card);z-index:31;overflow:auto;
+  padding:calc(16px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));box-shadow:6px 0 24px rgba(0,0,0,.2)}
+.dh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:14px 6px 6px}
+.dr{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:9px 8px;border-radius:11px;font:inherit;cursor:pointer}
+.dr.on{background:var(--accent-soft)}
+.dr .f{flex:1;min-width:0}.dr b{display:block;font-size:15px}.dr .f>span{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr.add{border:1.5px dashed var(--line);margin-top:6px}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none;font-size:14px}
+.av.plus{background:var(--bg);color:var(--accent);border:1.5px solid var(--accent)}
+.fl{font-size:13px;font-weight:600;color:var(--ink);margin:12px 0 4px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:3px}
+.invite{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:13.5px;margin-top:6px;user-select:text;-webkit-user-select:text}
+.chk{list-style:none;padding:0;margin:6px 0 0}.chk li{display:flex;gap:8px;margin-bottom:8px;font-size:14px}
+.chk li::before{content:"✓";color:var(--good);font-weight:700;flex:none}.chk li.bad::before{content:"!";color:var(--warn)}
+.gate{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto;
+  padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.gate .in{max-width:520px;margin:0 auto}
+.agree{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px;cursor:pointer}
+.agree input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+.lock{font-size:46px;text-align:center;margin:40px 0 4px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div id="pubBar" class="demobar hidden" style="background:repeating-linear-gradient(135deg,#1e3a8a,#1e3a8a 10px,#1d4ed8 10px,#1d4ed8 20px)"><span>LIVE DEMO · sample athlete · try anything</span><button id="pubReset" style="color:#1d4ed8">Reset</button></div>
   <div id="demoBar" class="demobar hidden"><span>DEMO · athlete view · changes aren't saved</span><button id="demoExit">Exit</button></div>
-  <div class="hdr"><div><h1>Training Log &amp; Coach</h1>
-    <div class="sub">Log lifts and runs → get next-session targets.</div></div>
+  <div class="hdr"><div class="hl"><button class="gear hidden" id="menuBtn" aria-label="Coach menu" title="Coach menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div><h1>Training Log &amp; Coach</h1>
+    <div class="sub" id="hdrSub">Log lifts and runs → get next-session targets.</div></div></div>
     <div class="hbtns"><button class="gear chat hidden" id="chatBtn" aria-label="Messages with your coach" title="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge hidden" id="chatBadge"></span></button>
     <button class="gear" id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
   <div id="storeNote" class="banner hidden"></div>
@@ -592,6 +616,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
     <div class="card hidden" id="privCard">
       <h2>Privacy</h2>
       <div class="mute">Coach Sam can see everything you log here: sessions, notes, your schedule, your profile and your messages. That's how your coaching stays personal.</div>
+      <div class="mute" id="privAgree" style="margin-top:8px"></div>
     </div>
     <div class="card" id="syncCard">
       <h2>Sync</h2>
@@ -628,6 +653,9 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 </div>
 <div class="restbar hidden" id="restBar"></div>
 <div class="modal hidden" id="sModal"><div class="sheet" id="sBody" role="dialog" aria-modal="true"></div></div>
+<div class="modal hidden" id="cModal"><div class="sheet" id="cBody" role="dialog" aria-modal="true"></div></div>
+<div class="hidden" id="drawerWrap"><div class="drscrim" data-cm="close"></div><div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Coach menu"></div></div>
+<div class="gate hidden" id="gate"><div class="in" id="gateIn"></div></div>
 <div class="modal hidden" id="qModal"><div class="sheet" id="qBody" role="dialog" aria-modal="true" aria-label="Log a session"></div></div>
 <div class="modal hidden" id="pModal">
   <div class="sheet">
@@ -658,9 +686,15 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 /* Demo mode: an athlete-view copy of your data under separate keys (tlc_demo_*). Sync is off;
    Exit deletes the copy. Your real data is never read or written while in demo. */
 const DEMO=(()=>{try{return localStorage.getItem("tlc_demo_v1")==="1"}catch(e){return false}})();
-const ATHLETE=DEMO; // the athlete view (later: athletes' own accounts in stage B)
 /* Public portfolio demo (showcase repo only sets window.PUBLIC_DEMO): sample data, no sync, Reset. */
 const PUBLIC_DEMO=!!window.PUBLIC_DEMO;
+/* Who's signed in (stage B): the server says coach or athlete (/api/me); remembered here so the right
+   view shows straight away, re-checked on every start. The server is the real lock, this only picks the view. */
+const LSME="tlc_me_v1";
+let ME=(()=>{try{return JSON.parse(localStorage.getItem(LSME)||"null")}catch(e){return null}})();
+const REAL_ATHLETE=!DEMO&&!PUBLIC_DEMO&&!!ME&&ME.role==="athlete";
+let COACH=!DEMO&&!PUBLIC_DEMO&&!!ME&&ME.role==="coach";
+const ATHLETE=DEMO||REAL_ATHLETE; // the athlete view: demo, or an athlete's own account
 if(PUBLIC_DEMO&&typeof window.DEMO_SEED==="function"){try{if(!localStorage.getItem("tlc_entries_v1")){const d=window.DEMO_SEED();
   localStorage.setItem("tlc_entries_v1",JSON.stringify(d.entries));localStorage.setItem("tlc_plans_v1",JSON.stringify(d.plans));
   localStorage.setItem("tlc_ctx_v1",d.ctx);localStorage.setItem("tlc_settings_v1",JSON.stringify(d.settings));
@@ -717,7 +751,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.12.07";
+const APP_VERSION="2026.12.09";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -2427,7 +2461,7 @@ function applyRows(rows){
   if(blkCh)writeBlocks();
   if(ch){entries=[...eMap.values()];plans=[...pMap.values()]}
   if(ch||ctxCh)lsSave();
-  if(setCh)writeSettings();
+  if(setCh){if(REAL_ATHLETE)coachPrograms(false);writeSettings()}
   if(ctxCh&&document.activeElement!==$("ctx"))$("ctx").value=ctxText;
   return ch||ctxCh||setCh||blkCh;
 }
@@ -2543,16 +2577,205 @@ $("demoExit").onclick=()=>{
 $("pubReset").onclick=()=>{if(!confirm("Reset the demo to the sample athlete?"))return;
   try{Object.keys(localStorage).filter(k=>k.startsWith("tlc_")).forEach(k=>localStorage.removeItem(k))}catch(e){}
   location.replace(location.pathname+"#log");location.reload()};
+/* ---------- signing in: who is this? (stage B step 1; docs/app/coach.md) ---------- */
+const AGREE_TEXT="I agree my coach may review my training, goals and notes with an AI assistant";
+function coachPrograms(save){ // athletes' programs are set by the coach (Add athlete), not by them
+  if(!REAL_ATHLETE||!ME||!Array.isArray(ME.programs))return;
+  const want={ss:ME.programs.includes("ss"),run:ME.programs.includes("run")};
+  if(sett.programs.ss===want.ss&&sett.programs.run===want.run)return;
+  sett.programs=Object.assign({},sett.programs,want);
+  if(save){saveSettings();renderAll()}
+}
+function showGate(html){$("gateIn").innerHTML=html;$("gate").classList.remove("hidden");document.body.style.overflow="hidden"}
+async function checkMe(){ // true = carry on; false = a screen (welcome / not on the list) or a reload took over
+  if(PUBLIC_DEMO||DEMO)return true;
+  let r;try{r=await fetch("api/me",{credentials:"same-origin",redirect:"manual",cache:"no-store"})}catch(e){return true} // offline: use what we know
+  if(r.status===403){let j={};try{j=await r.json()}catch(e){}
+    if(j.error==="not_on_list"){showRefused(j.email||"");return false}return true}
+  if(!r.ok||!(r.headers.get("content-type")||"").includes("json"))return true; // not signed in / no server: the sync card says so
+  let me;try{me=await r.json()}catch(e){return true}
+  if(!me||!me.role||!me.email)return true;
+  const before=(ME&&ME.email)||sync.user;
+  if(before&&before!==me.email){ // someone else signed in on this device: their data isn't for you
+    try{Object.keys(localStorage).filter(k=>k.startsWith("tlc_")).forEach(k=>localStorage.removeItem(k));localStorage.setItem(LSME,JSON.stringify(me))}catch(e){}
+    location.reload();return false}
+  const prevRole=ME&&ME.role;ME=me;try{localStorage.setItem(LSME,JSON.stringify(me))}catch(e){}
+  if(me.role==="athlete"&&!me.agreed){showWelcome();return false}
+  if(me.role==="athlete"&&prevRole!=="athlete"){location.reload();return false}
+  if(me.role==="coach"&&prevRole==="athlete"){location.reload();return false}
+  if(me.role==="coach"&&!COACH){COACH=true;applyRole()}
+  coachPrograms(true);
+  return true;
+}
+async function startUp(){
+  if(!ME&&!PUBLIC_DEMO&&!DEMO)showGate(`<div class="lock" style="font-size:30px">⏳</div><div class="mute" style="text-align:center">Signing in…</div>`);
+  const ok=await checkMe();
+  if(!ok)return;
+  $("gate").classList.add("hidden");document.body.style.overflow="";
+  runSync();
+}
+function showRefused(email){
+  showGate(`<div class="lock">🔒</div><div style="text-align:center;padding:0 10px">
+    <div style="font-size:21px;font-weight:700;margin-bottom:6px">This email isn't on the list</div>
+    <div class="mute" style="font-size:14.5px">You signed in as <b>${esc(email)}</b>, but this app is only for athletes invited by their coach.<br><br>If you were invited, ask your coach which email they used.</div>
+    <div class="row" style="justify-content:center;margin-top:16px"><a class="btn" href="/cdn-cgi/access/logout" style="text-decoration:none">Sign in with another email</a></div></div>`);
+}
+function showWelcome(){
+  const first=(ME.name||"").split(" ")[0]||"there",P=ME.programs||[];
+  const start=[P.includes("ss")?"Starting Strength: your first workout is Workout A. Log it on the Log tab.":"",
+    P.includes("run")?"Running: set your goal and run days in Settings → Programs → Running.":"",
+    "Add the app to your home screen: on iPhone, Share → Add to Home Screen; on Android, ⋮ → Add to Home screen."].filter(Boolean);
+  showGate(`<div style="padding:16px 4px 0"><div style="font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.02em">Welcome, ${esc(first)}</div>
+    <div class="mute" style="font-size:15px;margin:6px 0 10px">Coach Sam has set up your training here.</div></div>
+    <div class="card"><h2>Your privacy</h2>
+      <div style="font-size:14px">Coach Sam can see everything you log here: sessions, notes, your schedule, your profile and your messages. That's how your coaching stays personal.</div>
+      <div style="font-size:14px;margin-top:8px">Your coach may review your training numbers and goals with an AI assistant. It sees an alias, never your name, email or birthday.</div>
+      <label class="agree"><input type="checkbox" id="agreeBox"><span><b style="color:var(--ink)">${AGREE_TEXT}</b> <span class="mute">(required)</span><br><span class="mute">Under an alias, never your name, email or birthday. Notes can contain personal details, so keep private things out of them.</span></span></label>
+      <div class="mute" style="margin-top:8px"><a href="privacy" target="_blank" rel="noopener" style="color:var(--accent)">Read the full privacy policy</a></div>
+    </div>
+    <div class="card"><h2>Before you start</h2>${start.map(t=>`<div class="mute" style="margin-bottom:6px">${esc(t)}</div>`).join("")}</div>
+    <button class="btn pri" style="width:100%;padding:12px" id="agreeBtn" disabled>Agree and start</button>
+    <div class="mute" style="text-align:center;margin-top:6px" id="agreeHint">Tick the box above to continue.</div>`);
+  $("agreeBox").onchange=()=>{$("agreeBtn").disabled=!$("agreeBox").checked;$("agreeHint").classList.toggle("hidden",$("agreeBox").checked)};
+  $("agreeBtn").onclick=async()=>{const b=$("agreeBtn");b.disabled=true;b.textContent="Saving…";
+    try{const r=await fetch("api/agree",{method:"POST",headers:{"content-type":"application/json"},body:"{}",credentials:"same-origin",redirect:"manual",cache:"no-store"});
+      if(!r.ok)throw 0;
+      ME.agreed=Date.now();localStorage.setItem(LSME,JSON.stringify(ME));location.reload()}
+    catch(e){b.disabled=false;b.textContent="Agree and start";$("agreeHint").textContent="Couldn't save. Check your connection and try again.";$("agreeHint").classList.remove("hidden")}};
+}
+
+/* ---------- coach menu: your own training, your athletes, Add athlete (coach only) ---------- */
+let athletes=null,athErr=false;
+const AV_COLS=["#2563eb","#16a34a","#9333ea","#0891b2","#db2777","#ca8a04","#4f46e5","#059669"];
+const avCol=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return AV_COLS[h%AV_COLS.length]};
+const progNames=P=>(P||[]).map(k=>PROG_NAME[k]||k).join(" · ");
+const athStatus=a=>a.agreed?progNames(a.programs):a.seen?"Signed in · hasn't agreed yet":"Invited · hasn't signed in yet";
+async function coachFetch(path,body){
+  const r=await fetch("api/coach/"+path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",redirect:"manual",cache:"no-store"});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw (j&&j.error)||"network";
+  return j;
+}
+async function loadAthletes(){try{athletes=(await coachFetch("athletes")).athletes;athErr=false}catch(e){athErr=true}renderDrawer()}
+function openDrawer(){$("drawerWrap").classList.remove("hidden");renderDrawer();loadAthletes()}
+function closeDrawer(){$("drawerWrap").classList.add("hidden")}
+function renderDrawer(){
+  const list=athletes||[];
+  $("drawer").innerHTML=`<div class="row" style="justify-content:space-between;padding:0 6px"><b style="font-size:17px">Coach menu</b><button class="lnk" data-cm="close">Close</button></div>
+    <div class="dh">You</div>
+    <button class="dr on" data-cm="close"><span class="av" style="background:var(--accent)">S</span><span class="f"><b>Me</b><span>Your own training</span></span></button>
+    <div class="dh">Athletes${athletes?` (${list.length})`:""}</div>
+    ${athErr?`<div class="mute" style="padding:4px 8px">Couldn't load your athletes. Check your connection.</div>`:!athletes?`<div class="mute" style="padding:4px 8px">Loading…</div>`
+      :list.length?list.map(a=>`<button class="dr" data-ath="${esc(a.email)}"><span class="av" style="background:${avCol(a.alias)}">${esc((a.name||"?")[0].toUpperCase())}</span><span class="f"><b>${esc(a.name)} <span class="mute" style="font-weight:400">${esc(a.alias)}</span></b><span>${esc(athStatus(a))}</span></span></button>`).join("")
+      :`<div class="mute" style="padding:4px 8px">No athletes yet.</div>`}
+    <button class="dr add" data-cm="add"><span class="av plus">+</span><span class="f"><b>Add athlete</b><span>Invite someone you coach</span></span></button>
+    <div class="dh">Setup</div>
+    <button class="dr" data-cm="check"><span class="av plus" style="font-size:16px">✓</span><span class="f"><b>Setup check</b><span>Is sign-in set up safely?</span></span></button>
+    <div class="mute" style="padding:12px 8px 0">Opening an athlete's training (the coach view) comes in the next step.</div>`;
+}
+function openC(html){$("cBody").innerHTML=html;$("cModal").classList.remove("hidden");$("cBody").scrollTop=0}
+function closeC(){$("cModal").classList.add("hidden")}
+function nextAlias(){let n=0;(athletes||[]).forEach(a=>{const m=/^A-(\d+)$/i.exec(a.alias);if(m)n=Math.max(n,+m[1])});return "A-"+String(n+1).padStart(2,"0")}
+let addProgs=["ss"];
+function addForm(v,err){v=v||{};
+  openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Add athlete</h2><button class="lnk" data-cm="cclose">Cancel</button></div>
+    <form id="addF" autocomplete="off">
+    <div class="fl">Name</div><input id="aName" maxlength="60" value="${esc(v.name||"")}" placeholder="First and last name"><div class="hint">Only you see this.</div>
+    <div class="fl">Email</div><input id="aEmail" type="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" value="${esc(v.email||"")}" placeholder="name@example.com"><div class="hint">They sign in with exactly this address (their Google account address, for Sign in with Google).</div>
+    <div class="fl">Alias for Claude</div><input id="aAlias" maxlength="20" value="${esc(v.alias||nextAlias())}"><div class="hint">What your AI assistant sees instead of their name. Suggested next number.</div>
+    <div class="fl">Programs</div><div class="chipset" id="aProgs">${[["ss","Starting Strength"],["run","Running"]].map(([k,t])=>`<button type="button" class="${addProgs.includes(k)?"on":""}" data-aprog="${k}">${t}</button>`).join("")}</div>
+    <div class="hint">Changing them later comes with the coach view (next step). Running athletes set their goal and run days themselves.</div>
+    ${err?`<div class="banner warn" style="margin-top:12px">${esc(err)}</div>`:""}
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" data-cm="cclose">Cancel</button><button class="btn pri" id="aSave">Add athlete</button></div></form>`);
+  $("addF").onsubmit=e=>{e.preventDefault();saveAthlete()};
+}
+const ADD_ERR={need_name:"Add their name.",bad_email:"That email doesn't look right.",is_coach:"That's your own email. Athletes need their own.",
+  bad_alias:"The alias can use letters, numbers, spaces and - only (up to 20).",need_program:"Pick at least one program.",
+  already_added:"That email is already on your athlete list.",alias_taken:"Another athlete already has that alias.",network:"Couldn't reach the app's server. Check your connection and try again."};
+async function saveAthlete(){
+  const v={name:$("aName").value.trim(),email:$("aEmail").value.trim(),alias:$("aAlias").value.trim(),programs:addProgs.slice()};
+  if(!v.name)return addForm(v,ADD_ERR.need_name);
+  if(!v.programs.length)return addForm(v,ADD_ERR.need_program);
+  const b=$("aSave");b.disabled=true;b.textContent="Adding…";
+  try{const j=await coachFetch("athletes",v);loadAthletes();addedView(j.athlete,j.access)}
+  catch(e){addForm(v,ADD_ERR[e]||"Something went wrong. Try again.")}
+}
+function inviteText(a){const first=a.name.split(" ")[0];
+  return `Hi ${first}! I've set up your training in my coaching app.
+1. Open ${location.origin} on your phone
+2. Sign in with Google using ${a.email}, or type ${a.email} to get a sign-in code by email
+3. Add it to your home screen (iPhone: Share → Add to Home Screen)
+See you there. Coach Sam`}
+const ACCESS_FAIL={not_set_up:"the app's Cloudflare key isn't set up yet",no_account:"the Cloudflare key can't see your account",no_policy:"the \"Allowed people\" rule wasn't found",failed:"Cloudflare didn't accept the change"};
+function accessNote(a,access,removing){
+  if(access==="done")return `<div class="banner" style="margin-top:10px">✓ ${removing?"Taken off":"Added to"} Cloudflare's sign-in list${removing?". They can't sign in any more.":", so they can sign in now."}</div>`;
+  return `<div class="banner warn" style="margin-top:10px">Couldn't ${removing?"take them off":"add them to"} Cloudflare's sign-in list (${esc(ACCESS_FAIL[access]||"unknown problem")}). Do it by hand: Zero Trust → Access controls → Policies → <b>Allowed people</b> → ${removing?"remove":"add"} <b>${esc(a.email)}</b>.${removing?" Until then the app itself still refuses them.":""}</div>`}
+function addedView(a,access){
+  openC(`<h2 style="margin:0 0 4px;font-size:18px">${esc(a.name)} is on your list <span class="mute" style="font-weight:400">· ${esc(a.alias)}</span></h2>
+    ${accessNote(a,access)}
+    <div class="fl" style="margin-top:14px">Send them this invite</div><div class="invite" id="invTxt">${esc(inviteText(a))}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-cm="addmore">Add another</button><button class="btn pri" data-cm="copy">Copy invite</button></div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="lnk" data-cm="cclose">Done</button></div>`);
+}
+function athleteView(email){
+  const a=(athletes||[]).find(x=>x.email===email);if(!a)return;
+  const d=t=>t?new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+  openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">${esc(a.name)} <span class="mute" style="font-weight:400">· ${esc(a.alias)}</span></h2><button class="lnk" data-cm="cclose">Close</button></div>
+    <div class="mute" style="margin-top:6px">${esc(a.email)}</div>
+    <div style="margin-top:10px;font-size:14px">${esc(progNames(a.programs))}</div>
+    <div class="mute" style="margin-top:4px">Added ${d(a.added)}${a.agreed?` · agreed to the privacy terms ${d(a.agreed)}`:a.seen?" · signed in, hasn't agreed yet":" · hasn't signed in yet"}</div>
+    <div class="fl" style="margin-top:14px">Invite</div><div class="invite" id="invTxt">${esc(inviteText(a))}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-cm="copy">Copy invite</button></div>
+    <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px">
+      <div class="mute">Removing them takes them off the sign-in list and locks them out straight away. Their training stays saved and can be deleted on request.</div>
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn danger" data-cm="remove" data-email="${esc(a.email)}">Remove athlete</button></div></div>`);
+}
+async function removeAthlete(btn){
+  if(!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="Tap again to remove";return}
+  btn.disabled=true;btn.textContent="Removing…";
+  const a=(athletes||[]).find(x=>x.email===btn.dataset.email)||{email:btn.dataset.email,name:""};
+  try{const j=await coachFetch("remove",{email:a.email});loadAthletes();
+    openC(`<h2 style="margin:0 0 4px;font-size:18px">${esc(a.name)} removed</h2>${accessNote(a,j.access,true)}
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-cm="cclose">Done</button></div>`)}
+  catch(e){btn.disabled=false;delete btn.dataset.armed;btn.textContent="Remove athlete";toast("Couldn't remove. Try again.")}
+}
+async function setupCheck(){
+  openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Setup check</h2><button class="lnk" data-cm="cclose">Close</button></div><div class="mute" id="chkBody" style="margin-top:10px">Checking…</div>`);
+  try{const j=await coachFetch("check");
+    $("chkBody").outerHTML=`<ul class="chk">${j.checks.map(c=>`<li class="${c.ok?"":"bad"}"><span>${esc(c.text)}</span></li>`).join("")}</ul>
+      <div class="mute" style="margin-top:8px">Always on: every request is checked against Cloudflare's signed sign-in token, and each person only gets their own data.</div>`}
+  catch(e){$("chkBody").textContent="Couldn't run the check. Check your connection."}
+}
+$("menuBtn").onclick=openDrawer;
+document.addEventListener("click",e=>{
+  const ap=e.target.closest("[data-aprog]");
+  if(ap){const k=ap.dataset.aprog;addProgs=addProgs.includes(k)?addProgs.filter(x=>x!==k):addProgs.concat(k);ap.classList.toggle("on",addProgs.includes(k));return}
+  const at=e.target.closest("[data-ath]");if(at){closeDrawer();athleteView(at.dataset.ath);return}
+  const t=e.target.closest("[data-cm]");if(!t)return;const a=t.dataset.cm;
+  if(a==="close")closeDrawer();
+  else if(a==="add"){closeDrawer();addProgs=["ss"];addForm()}
+  else if(a==="addmore"){addProgs=["ss"];addForm()}
+  else if(a==="check"){closeDrawer();setupCheck()}
+  else if(a==="cclose")closeC();
+  else if(a==="remove")removeAthlete(t);
+  else if(a==="copy"){const txt=$("invTxt").textContent;
+    Promise.resolve().then(()=>navigator.clipboard.writeText(txt)).then(()=>{t.textContent="Copied ✓"},()=>{t.textContent="Select the text to copy"})}
+});
+$("cModal").addEventListener("click",e=>{if(e.target===$("cModal"))closeC()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer()}});
+
 function applyRole(){
   $("pubBar").classList.toggle("hidden",!PUBLIC_DEMO||DEMO);
   $("demoBar").classList.toggle("hidden",!DEMO);
-  $("demoEnter").classList.toggle("hidden",DEMO);
-  $("chatBtn").classList.toggle("hidden",!ATHLETE);
+  $("demoEnter").classList.toggle("hidden",DEMO||REAL_ATHLETE);
+  $("chatBtn").classList.toggle("hidden",!DEMO); // messages with the coach: demo only until stage B step 3
+  $("menuBtn").classList.toggle("hidden",!COACH);
+  if(REAL_ATHLETE&&ME&&ME.agreed)$("privAgree").textContent=`You agreed on ${new Date(ME.agreed).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})} that Coach Sam may review your training, goals and notes with an AI assistant, under your alias (${ME.alias}). To withdraw, talk to Coach Sam.`;
   document.querySelector('.tab[data-t="plan"]').textContent=ATHLETE?"Schedule":"Training";$("trTitle").textContent=ATHLETE?"Schedule":"Training";
   ["fillCard"].forEach(id=>$(id).classList.toggle("hidden",ATHLETE));
   ["gapCard","bkCard"].forEach(id=>$(id).classList.toggle("hidden",ATHLETE));
   $("privCard").classList.toggle("hidden",!ATHLETE);
-  if(ATHLETE)renderChatBadge();
+  if(DEMO)renderChatBadge();
   if(PUBLIC_DEMO){$("demoEnter").textContent="▶ Athlete view";$("bkCard").classList.add("hidden")}
 }
 $("gear").onclick=()=>showTab(curTab==="set"?prevTab:"set");
@@ -2562,8 +2785,8 @@ $("setDone").onclick=()=>showTab(prevTab==="set"?"log":prevTab);
 $("date").value=todayISO();setKind("lift");renderFeel();
 applyRole();lsLoad();$("ctx").value=ctxText;renderAll();renderBackupNote();
 logStage("closed");
-{const h=location.hash.slice(1)==="hist"?"plan":location.hash.slice(1);if(["plan","prog","set"].concat(ATHLETE?["msg"]:[]).includes(h))showTab(h)}
-runSync();
+{const h=location.hash.slice(1)==="hist"?"plan":location.hash.slice(1);if(["plan","prog","set"].concat(DEMO?["msg"]:[]).includes(h))showTab(h)}
+startUp();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 

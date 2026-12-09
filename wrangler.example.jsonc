@@ -5,9 +5,9 @@
   "name": "fitness-app",
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
-  // The app's own web address (a Cloudflare custom domain; the workers.dev address keeps working for now)
+  // The app's only web address (a Cloudflare custom domain; the workers.dev address is off)
   "routes": [{ "pattern": "app.<your-domain>", "custom_domain": true }],
   "assets": { "directory": "./app", "binding": "ASSETS" },
   "d1_databases": [
@@ -15,6 +15,13 @@
   ],
   "vars": {
     "ACCESS_TEAM_DOMAIN": "<your-team>.cloudflareaccess.com",
-    "ACCESS_AUD": "<your-access-application-aud-tag>"
+    "ACCESS_AUD": "<your-access-application-aud-tag>",
+    // The Access policy that is the sign-in guest list; Add athlete edits it.
+    "ACCESS_POLICY_NAME": "Allowed people",
+    // The Cloudflare account that owns that policy (an ID, not a secret)
+    "CF_ACCOUNT_ID": "<your-cloudflare-account-id>"
   }
+  // Private secrets, set in the Cloudflare dashboard (Worker → Settings → Variables and Secrets), never here:
+  //   COACH_EMAIL   the coach's sign-in email (the only coach account)
+  //   CF_API_TOKEN  an account token allowed only "Access: Policies — Read + Edit", used by Add athlete
 }
