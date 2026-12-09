@@ -13,7 +13,7 @@ them: `docs/programs/README.md` (Programs and onboarding). Replaces "go to Setti
 
 ## The screens (only what applies)
 1. **About you**: age, bodyweight, height (optional), past injuries, pain or anything that limits them.
-2. **Training type**: Running, Strength or both (not a program), what they want, optional date.
+2. **Training type**: Running, Strength or both (not a program), what they want, optional date. Next stays off until at least one is picked (fixed Dec 10: an athlete could skip both and miss those questions).
 3. **Running** (if Running): goal (the Running program's goals), miles a week lately or "starting from zero",
    longest run in the last month.
 4. **Strength: you** (if Strength): experience; "what do you do now" (only if they've trained); gym / home /
