@@ -19,7 +19,7 @@ How the app is built, where data lives, and how devices sync.
   `GET /api/coach/check`, and for one athlete (`?athlete=email`, only if on the list; sync only once they've
   agreed): `POST /api/coach/sync` (same as sync but on their data; writes limited to plans, `block:*` and
   settings), `GET|POST /api/coach/notes`, `POST /api/coach/notes/delete`, `POST /api/coach/athlete`
-  (programs). Table `coach_notes` (id, athlete, text, at, deleted). POSTs from other websites are refused
+  (programs), `POST /api/coach/delete` (email + alias to confirm; erases every row about that athlete). Table `coach_notes` (id, athlete, text, at, deleted). POSTs from other websites are refused
   (Origin check).
 - Messages (step 3, `worker/messages.js`, see `docs/app/messages.md`): table `messages` (id, athlete, by
   athlete|coach, kind msg|change, text, about JSON {date,label}, at) and `reads` (athlete, who, at). Athlete:

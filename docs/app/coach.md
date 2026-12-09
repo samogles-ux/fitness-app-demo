@@ -20,8 +20,15 @@ Both mocked up and approved by the owner first (coach-menu and coach-view mockup
   details sheet. Runners whose saved running months end within a week (or who have none) show
   **Next month not planned**.
 - Details sheet (also from the coach view: Notes → Invite or remove): email, programs, dates, the invite again (Copy invite), **Remove athlete** (two taps):
-  takes them off "Allowed people" and locks them out at once; their training stays saved (deleted on
-  request). Re-adding the same email later keeps their old data and asks them to agree again.
+  takes them off "Allowed people" and locks them out at once; their training stays saved. Re-adding the
+  same email later keeps their old data and asks them to agree again.
+- **Delete all their data** (details sheet link, or ☰ → **Removed athletes** → Delete data…; built Dec 10):
+  the coach types the athlete's alias to confirm, then the server erases every row about them (records,
+  coach notes, messages, read marks, notification subscriptions, their kv settings, and the people row) and
+  takes them off "Allowed people". Can't be undone; D1's recovery copies expire within 30 days.
+  ☰ shows **Removed athletes (n)** only while there are removed-but-not-deleted athletes.
+- Their own phone keeps its local copy; when they next open the app it says "This email isn't on the
+  list" and offers **Delete it from this phone** (two taps; clears the app's saved data on that phone).
 - **Setup check**: confirms the coach secret, the connection to Cloudflare's sign-in list, and that
   "Allowed people" and the athlete list match (flags anyone on one but not the other).
 

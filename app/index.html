@@ -828,7 +828,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.12.10.3";
+const APP_VERSION="2026.12.10.4";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -3002,8 +3002,13 @@ function showRefused(email){
   showGate(`<div class="lock">🔒</div><div style="text-align:center;padding:0 10px">
     <div style="font-size:21px;font-weight:700;margin-bottom:6px">This email isn't on the list</div>
     <div class="mute" style="font-size:14.5px">You signed in as <b>${esc(email)}</b>, but this app is only for athletes invited by their coach.<br><br>If you were invited, ask your coach which email they used.</div>
-    <div class="row" style="justify-content:center;margin-top:16px"><a class="btn" href="/cdn-cgi/access/logout" style="text-decoration:none">Sign in with another email</a></div></div>`);
+    <div class="row" style="justify-content:center;margin-top:16px"><a class="btn" href="/cdn-cgi/access/logout" style="text-decoration:none">Sign in with another email</a></div>
+    ${localKeys().some(k=>!["tlc_me_v1","tlc_sync_v1","tlc_settings_v1"].includes(k))?`<div class="mute" style="font-size:13.5px;margin-top:22px">This phone still has training saved from before.</div>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="lnk" id="wipeLocal">Delete it from this phone</button></div>`:""}</div>`);
+  const w=$("wipeLocal");if(w)w.onclick=()=>{if(!w.dataset.armed){w.dataset.armed="1";w.textContent="Tap again to delete";return}
+    localKeys().forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});w.closest(".row").outerHTML=`<div class="mute" style="margin-top:8px">Deleted from this phone.</div>`};
 }
+function localKeys(){try{return Object.keys(localStorage).filter(k=>k.startsWith("tlc_")&&!k.startsWith("tlc_demo_"))}catch(e){return[]}}
 function showWelcome(){
   const first=(ME.name||"").split(" ")[0]||"there",P=ME.programs||[];
   const start=["Next: a few questions about you and your training, so Coach Sam can plan your first weeks. It takes about 5 minutes.",
@@ -3028,7 +3033,7 @@ function showWelcome(){
 }
 
 /* ---------- coach menu: your own training, your athletes, Add athlete (coach only) ---------- */
-let athletes=null,athErr=false;
+let athletes=null,athErr=false,removedAth=[];
 const AV_COLS=["#2563eb","#15803d","#9333ea","#0e7490","#be185d","#a16207","#4f46e5","#047857"];
 const avCol=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return AV_COLS[h%AV_COLS.length]};
 const progNames=P=>(P||[]).map(k=>PROG_NAME[k]||k).join(" · ");
@@ -3042,7 +3047,7 @@ async function coachFetch(path,body){
   if(!r.ok)throw (j&&j.error)||"network";
   return j;
 }
-async function loadAthletes(){try{athletes=(await coachFetch("athletes")).athletes;athErr=false}catch(e){athErr=true}renderDrawer()}
+async function loadAthletes(){try{const j=await coachFetch("athletes");athletes=j.athletes;removedAth=j.removed||[];athErr=false}catch(e){athErr=true}renderDrawer()}
 function openDrawer(){$("drawerWrap").classList.remove("hidden");renderDrawer();loadAthletes()}
 function closeDrawer(){$("drawerWrap").classList.add("hidden")}
 function renderDrawer(){
@@ -3057,6 +3062,7 @@ function renderDrawer(){
       :list.length?list.map(a=>`<button class="dr${VIEW&&VIEW.email===a.email?" on":""}" data-ath="${esc(a.email)}"><span class="av" style="background:${avCol(a.alias)}">${esc((a.name||"?")[0].toUpperCase())}</span><span class="f"><b>${esc(a.name)} <span class="mute" style="font-weight:400">${esc(a.alias)}</span></b><span>${esc(athStatus(a))}</span>${obTag(a)}${needsMonth(a)?`<div><span class="dtag">Next month not planned</span></div>`:""}</span></button>`).join("")
       :`<div class="mute" style="padding:4px 8px">No athletes yet.</div>`}
     <button class="dr add" data-cm="add"><span class="av plus">+</span><span class="f"><b>Add athlete</b><span>Invite someone you coach</span></span></button>
+    ${removedAth.length?`<button class="dr" data-cm="removed"><span class="av plus" style="font-size:15px">⊘</span><span class="f"><b>Removed athletes (${removedAth.length})</b><span>Locked out, data still saved</span></span></button>`:""}
     <div class="dh">Setup</div>
     <button class="dr" data-cm="check"><span class="av plus" style="font-size:16px">✓</span><span class="f"><b>Setup check</b><span>Is sign-in set up safely?</span></span></button>
     <div class="mute" style="padding:12px 8px 0">Tap an athlete to open their training. Someone who hasn't agreed yet shows their invite.</div>`;
@@ -3112,8 +3118,38 @@ function athleteView(email){
     <div class="fl" style="margin-top:14px">Invite</div><div class="invite" id="invTxt">${esc(inviteText(a))}</div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-cm="copy">Copy invite</button></div>
     <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px">
-      <div class="mute">Removing them takes them off the sign-in list and locks them out straight away. Their training stays saved and can be deleted on request.</div>
-      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn danger" data-cm="remove" data-email="${esc(a.email)}">Remove athlete</button></div></div>`);
+      <div class="mute">Removing them takes them off the sign-in list and locks them out straight away. Their training stays saved, so you can add them back later.</div>
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn danger" data-cm="remove" data-email="${esc(a.email)}">Remove athlete</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="lnk" data-cm="delask" data-email="${esc(a.email)}">Delete all their data instead…</button></div></div>`);
+}
+function removedList(){
+  openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Removed athletes</h2><button class="lnk" data-cm="cclose">Close</button></div>
+    <div class="mute" style="margin-top:6px">They can't sign in, but their training is still saved. To bring someone back, add them again with the same email. To erase them, delete their data.</div>
+    ${removedAth.length?removedAth.map(a=>`<div class="row" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
+      <div><b>${esc(a.name)}</b> <span class="mute">${esc(a.alias)}</span><div class="mute" style="font-size:13px">${esc(a.email)}</div></div>
+      <button class="btn danger" data-cm="delask" data-email="${esc(a.email)}">Delete data…</button></div>`).join(""):`<div class="mute" style="margin-top:12px">Nobody left on this list.</div>`}`);
+}
+function findPerson(email){return (athletes||[]).find(x=>x.email===email)||removedAth.find(x=>x.email===email)}
+function deleteAsk(email){const a=findPerson(email);if(!a)return;const first=esc(a.name.split(" ")[0]);
+  const on=(athletes||[]).some(x=>x.email===email);
+  openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Delete ${esc(a.name)}'s data?</h2><button class="lnk" data-cm="cclose">Cancel</button></div>
+    <div style="font-size:14px;margin-top:10px">This erases everything the app has about ${first}, for good: logged training, plans, setup answers, messages, your notes about them, and their place on your list.${on?" They're locked out straight away.":""} <b>It can't be undone.</b></div>
+    <div class="mute" style="margin-top:10px">Cloudflare's database keeps recovery copies for up to 30 days, then it's gone there too. A copy saved on ${first}'s own phone stays until they clear it; the app offers to when they next open it.</div>
+    <div class="fl" style="margin-top:14px">Type <b>${esc(a.alias)}</b> to confirm</div>
+    <input id="delConf" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" data-alias="${esc(a.alias)}">
+    <div class="banner warn hidden" id="delErr" style="margin-top:12px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-cm="cclose">Cancel</button><button class="btn danger" id="delGo" data-cm="delgo" data-email="${esc(a.email)}" disabled>Delete for good</button></div>`);
+  $("delConf").oninput=e=>{$("delGo").disabled=e.target.value.trim().toLowerCase()!==e.target.dataset.alias.toLowerCase()};
+}
+async function deleteAthlete(btn){const a=findPerson(btn.dataset.email);if(!a)return;
+  btn.disabled=true;btn.textContent="Deleting…";
+  try{const j=await coachFetch("delete",{email:a.email,confirm:$("delConf").value});loadAthletes();
+    if(VIEW&&VIEW.email===a.email){leaveView(`${a.name}'s data deleted.`);return}
+    openC(`<h2 style="margin:0 0 4px;font-size:18px">${esc(a.name)}'s data is deleted</h2>
+      <div class="mute">Everything the app had about them is gone. Cloudflare's recovery copies expire within 30 days.</div>${j.access==="done"?"":accessNote(a,j.access,true)}
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-cm="cclose">Done</button></div>`)}
+  catch(e){btn.disabled=false;btn.textContent="Delete for good";const m=$("delErr");m.classList.remove("hidden");
+    m.textContent=e==="confirm"?"The alias doesn't match.":e==="network"?ADD_ERR.network:"Couldn't delete. Try again."}
 }
 async function removeAthlete(btn){
   if(!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="Tap again to remove";return}
@@ -3189,6 +3225,9 @@ document.addEventListener("click",e=>{
   else if(a==="inbox")openInbox();
   else if(a==="cclose")closeC();
   else if(a==="remove")removeAthlete(t);
+  else if(a==="removed"){closeDrawer();removedList()}
+  else if(a==="delask")deleteAsk(t.dataset.email);
+  else if(a==="delgo")deleteAthlete(t);
   else if(a==="copy"){const txt=$("invTxt").textContent;
     Promise.resolve().then(()=>navigator.clipboard.writeText(txt)).then(()=>{t.textContent="Copied ✓"},()=>{t.textContent="Select the text to copy"})}
 });

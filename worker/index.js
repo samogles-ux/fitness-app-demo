@@ -236,8 +236,9 @@ async function coachApi(req, env, url, coachEmail, ctx) {
     const pl = await db.prepare(`SELECT DISTINCT r.user FROM records r JOIN people p ON p.email = r.user
       WHERE p.removed = 0 AND r.kind = 'plan' AND r.deleted = 0`).all();
     for (const x of pl.results) planned.add(x.user);
+    const gone = await db.prepare(`SELECT email, name, alias FROM people WHERE removed = 1 ORDER BY name`).all();
     return json({ athletes: results.map(r => ({ ...r, programs: parsePrograms(r.programs), planEnd: ends[r.email] || null,
-      onboard: obs[r.email] || null, planned: planned.has(r.email) })) });
+      onboard: obs[r.email] || null, planned: planned.has(r.email) })), removed: gone.results });
   }
 
   if (url.pathname === "/api/coach/athletes" && req.method === "POST") {
@@ -269,6 +270,28 @@ async function coachApi(req, env, url, coachEmail, ctx) {
     const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
     const r = await db.prepare(`UPDATE people SET removed = 1 WHERE email = ?1 AND removed = 0`).bind(email).run();
     if (!r.meta.changes) return json({ error: "not_found" }, 404);
+    const access = await accessList(env, email, "remove");
+    return json({ ok: true, access });
+  }
+
+  // Delete everything about an athlete, for good (privacy policy: "deleted on request"). The coach types
+  // the athlete's alias to confirm. Also takes them off Cloudflare's sign-in list if they're still on it.
+  if (url.pathname === "/api/coach/delete" && req.method === "POST") {
+    let b;
+    try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+    const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
+    const p = await db.prepare(`SELECT email, alias, removed FROM people WHERE email = ?1`).bind(email).first();
+    if (!p || email === coachEmail) return json({ error: "not_found" }, 404);
+    if (typeof b.confirm !== "string" || b.confirm.trim().toLowerCase() !== p.alias.toLowerCase()) return json({ error: "confirm" }, 400);
+    await db.batch([
+      db.prepare(`DELETE FROM records WHERE user = ?1`).bind(email),
+      db.prepare(`DELETE FROM coach_notes WHERE athlete = ?1`).bind(email),
+      db.prepare(`DELETE FROM messages WHERE athlete = ?1`).bind(email),
+      db.prepare(`DELETE FROM reads WHERE athlete = ?1`).bind(email),
+      db.prepare(`DELETE FROM push_subs WHERE user = ?1`).bind(email),
+      db.prepare(`DELETE FROM kv WHERE k = ?1 OR k = ?2`).bind("prefs:" + email, "chgpush:" + email),
+      db.prepare(`DELETE FROM people WHERE email = ?1`).bind(email),
+    ]);
     const access = await accessList(env, email, "remove");
     return json({ ok: true, access });
   }
