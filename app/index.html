@@ -255,6 +255,8 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 .msg.system{align-self:center;background:var(--accent-soft);color:var(--ink);border-radius:10px;font-size:13px;max-width:92%;text-align:center}
 .msg .about{display:block;font-size:12.5px;font-weight:600;border-radius:8px;padding:4px 8px;margin:0 -2px 5px;background:var(--accent-soft);color:var(--ink)}
 .msg.out .about{background:rgba(255,255,255,.2);color:#fff}
+.msg.chg{border:0;outline:0}.msg.chg summary{list-style:none;cursor:pointer}.msg.chg summary::-webkit-details-marker{display:none}
+.msg.chg div{text-align:left;font-size:12.5px;color:var(--mute);padding:2px 4px}.msg.chg div:first-of-type{margin-top:6px}
 .seen{align-self:flex-end;font-size:11.5px;color:var(--mute);margin-top:-4px}
 .mreply{text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
 .mpush{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:14px;margin:4px 0 10px}
@@ -804,7 +806,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.12.09.3";
+const APP_VERSION="2026.12.09.4";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -2637,13 +2639,19 @@ const mTime=ts=>new Date(ts).toLocaleTimeString("en-US",{hour:"numeric",minute:"
 const mDayIso=ts=>{const d=new Date(ts);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const mDay=ts=>{const iso=mDayIso(ts);return iso===todayISO()?"Today":iso===addDays(todayISO(),-1)?"Yesterday":`${dow(iso)}, ${mday(iso)}`};
 const mWhen=ts=>{const iso=mDayIso(ts);return iso===todayISO()?mTime(ts):iso>addDays(todayISO(),-7)?dow(iso):mday(iso)};
+function chgSummary(lines){if(lines.length===1)return lines[0];const v=new Set(lines.map(l=>l.split(" ")[0])),n=lines.length;
+  return v.size===1&&v.has("added")?`added ${n} sessions`:v.size===1&&v.has("removed")?`removed ${n} planned sessions`:v.size===1&&v.has("moved")?`moved ${n} planned sessions`:`changed ${n} planned sessions`}
 const firstName=()=>VIEW?VIEW.name.split(" ")[0]:"";
 const whoName=by=>by===MINE?"You":by==="coach"?"Coach Sam":firstName();
 function renderThread(){
   const list=[...thr.msgs].sort((a,b)=>a.at-b.at);let last="",html="";
   const lastMine=[...list].reverse().find(m=>m.kind==="msg"&&m.by===MINE);
-  list.forEach(m=>{const day=mDay(m.at);if(day!==last){html+=`<div class="mday">${esc(day)}</div>`;last=day}
-    if(m.kind==="change"){html+=`<div class="msg system">📅 ${esc(whoName(m.by))} ${esc(m.text)} · ${mTime(m.at)}</div>`;return}
+  // A burst of plan changes by one person (within 30 min, nothing said in between) shows as one line; tap for the list.
+  const shown=[];list.forEach(m=>{const L=m.kind==="change"?(m.about&&Array.isArray(m.about.lines)?m.about.lines:[m.text]):null,p=shown[shown.length-1];
+    if(L&&p&&p.kind==="change"&&p.by===m.by&&m.at-p.at<30*6e4){p.lines=p.lines.concat(L);p.at=m.at}else shown.push(L?Object.assign({},m,{lines:L}):m)});
+  shown.forEach(m=>{const day=mDay(m.at);if(day!==last){html+=`<div class="mday">${esc(day)}</div>`;last=day}
+    if(m.kind==="change"){const head=`📅 ${esc(whoName(m.by))} ${esc(chgSummary(m.lines))} · ${mTime(m.at)}`;
+      html+=m.lines.length>1?`<details class="msg system chg"><summary>${head} ›</summary>${m.lines.map(l=>`<div>${esc(l)}</div>`).join("")}</details>`:`<div class="msg system">${head}</div>`;return}
     html+=`<div class="msg ${m.by===MINE?"out":"in"}">${m.about?`<span class="about">📅 ${esc(m.about.label)}</span>`:""}${esc(m.text)}<small>${mTime(m.at)}</small></div>`;
     if(m===lastMine&&msgLive()){const r=theirRead();html+=`<div class="seen">${r>=m.at?"Seen "+(mDayIso(r)===todayISO()?mTime(r):mWhen(r)):"Sent"}</div>`}});
   const empty=VIEW?`No messages with ${esc(firstName())} yet. Questions they ask, and changes either of you make to planned sessions, show up here.`

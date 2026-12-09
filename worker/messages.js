@@ -30,18 +30,36 @@ export function planChangeLines(rows) {
       else lines.push(`changed ${day(o.date)} ${what(o)} → ${what(n)}`);
     }
   }
-  if (lines.length <= 3) return lines;
-  return [lines.every(l => l.startsWith("added ")) ? `planned ${lines.length} sessions` : `updated ${lines.length} planned sessions`];
+  return lines;
 }
+
+// One line for a group of changes: the change itself if there's one, else a count ("removed 6 planned sessions").
+export function summarize(lines) {
+  if (lines.length === 1) return lines[0];
+  const verbs = new Set(lines.map(l => l.split(" ")[0])), n = lines.length;
+  if (verbs.size === 1 && verbs.has("added")) return `added ${n} sessions`;
+  if (verbs.size === 1 && verbs.has("removed")) return `removed ${n} planned sessions`;
+  if (verbs.size === 1 && verbs.has("moved")) return `moved ${n} planned sessions`;
+  return `changed ${n} planned sessions`;
+}
+const GROUP_MS = 30 * 60e3; // changes by the same person within 30 minutes share one line
 
 // Saves plan-change lines into the athlete's conversation and, for athletes' changes, tells the coach
 // (one notification per athlete per hour at most, if the coach wants them).
 export async function recordPlanChanges(env, athlete, by, lines, ctx, origin) {
   if (!lines.length) return;
   const at = Date.now();
-  await env.DB.batch(lines.map((t, i) => env.DB.prepare(
-    `INSERT INTO messages (id, athlete, by, kind, text, about, at) VALUES (?1, ?2, ?3, 'change', ?4, NULL, ?5)`)
-    .bind(crypto.randomUUID(), athlete, by, t, at + i)));
+  // Join the previous line if it's the same person's changes, recent, with nothing said in between.
+  const prev = await env.DB.prepare(`SELECT id, by, kind, text, about, at FROM messages WHERE athlete = ?1 ORDER BY at DESC LIMIT 1`).bind(athlete).first();
+  if (prev && prev.kind === "change" && prev.by === by && at - prev.at < GROUP_MS) {
+    let old = [prev.text]; try { const a = prev.about && JSON.parse(prev.about); if (a && Array.isArray(a.lines)) old = a.lines; } catch {}
+    const all = old.concat(lines).slice(-200);
+    await env.DB.prepare(`UPDATE messages SET text = ?2, about = ?3, at = ?4 WHERE id = ?1`)
+      .bind(prev.id, summarize(all), JSON.stringify({ lines: all }), at).run();
+  } else {
+    await env.DB.prepare(`INSERT INTO messages (id, athlete, by, kind, text, about, at) VALUES (?1, ?2, ?3, 'change', ?4, ?5, ?6)`)
+      .bind(crypto.randomUUID(), athlete, by, summarize(lines), JSON.stringify({ lines }), at).run();
+  }
   if (by !== "athlete" || !env.COACH_EMAIL) return;
   const coach = env.COACH_EMAIL.trim().toLowerCase();
   const prefs = await getPrefs(env, coach);
@@ -52,7 +70,7 @@ export async function recordPlanChanges(env, athlete, by, lines, ctx, origin) {
   await env.DB.prepare(`INSERT INTO kv (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v`).bind(key, String(at)).run();
   const p = await env.DB.prepare(`SELECT name FROM people WHERE email = ?1`).bind(athlete).first();
   const name = p ? p.name : "An athlete";
-  const job = notify(env, coach, { title: `${name} changed planned sessions`, body: lines.join(" · "), url: "/#inbox" }, origin);
+  const job = notify(env, coach, { title: `${name} changed planned sessions`, body: summarize(lines), url: "/#inbox" }, origin);
   ctx && ctx.waitUntil ? ctx.waitUntil(job) : await job;
 }
 

@@ -31,8 +31,9 @@ the coach, kept on the server; only that athlete and the coach can read it.
 - When a planned session is added, moved, changed or removed (by the athlete or by the coach in coach view),
   a small centred line goes in that athlete's conversation: "📅 Alex moved Thu Dec 10 tempo run 6 mi → Fri
   Dec 11". The coach sees the athlete's first name or "You"; the athlete sees "You" or "Coach Sam".
-- More than 3 changes at once become one line ("planned 16 sessions" for a saved month, otherwise "updated N
-  planned sessions"). Logging a session, a device's first upload, and the coach's own training make no line.
+- Changes by the same person within 30 minutes, with nothing said in between, share **one line** ("You changed
+  one-line-per-change version was too much). A single change shows itself. Older separate lines are grouped
+  the same way on screen. Logging a session, a device's first upload, and the coach's own training make no line.
 - Athletes' changes appear in the coach's Inbox and (if switched on) notify the coach.
 
 ## Notifications
