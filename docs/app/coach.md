@@ -15,7 +15,7 @@ Both mocked up and approved by the owner first (coach-menu and coach-view mockup
 
 ## ☰ Coach menu (coach only, top left)
 - **Me**: your own training (the app as before). **Athletes**: name, alias, and status ("Invited ·
-  hasn't signed in yet", "Signed in · hasn't agreed yet", or their programs once they've agreed).
+  hasn't signed in yet", "Signed in · hasn't agreed yet", or their programs once they've agreed, "No program yet" if none).
 - Tap an athlete who has agreed → their **coach view** (below). Someone who hasn't agreed yet → their
   details sheet. Runners whose saved running months end within a week (or who have none) show
   **Next month not planned**.
@@ -27,8 +27,8 @@ Both mocked up and approved by the owner first (coach-menu and coach-view mockup
 
 ## Add athlete
 - Name (only the coach sees it), email (exactly the address they sign in with), alias for Claude
-  (suggests the next A-NN; must be unique), programs (Starting Strength and/or Running; set by the
-  coach, athletes can't change them; changing them later comes with the coach view).
+  (suggests the next A-NN; must be unique). No program is picked here (Dec 10): the athlete answers the
+  setup questions first, then the coach sets programs in their Notes. Until then they have none.
 - Saving adds them to the app's list **and to Cloudflare's "Allowed people" automatically** (owner,
   Dec 9), using the private secret `CF_API_TOKEN` (an account token allowed only "Access: Policies —
   Read + Edit"). If that fails, the app says so and gives the by-hand steps; Setup check shows the mismatch.
@@ -58,8 +58,8 @@ Both mocked up and approved by the owner first (coach-menu and coach-view mockup
   Fill my week sessions carry no tag.
 - **Progress**: their lifts and runs; **Reset a lift** works and is recorded `who: "coach"` ("Reset −10% by
   coach" for the athlete).
-- **Notes**: their profile (read-only, from Settings → Athlete profile); **Programs** (change here; they get
-  it next time they open the app); alias and email; **Your notes**: private to the coach (table
+- **Notes**: their profile (read-only, from Settings → Athlete profile); **Programs** (set here after they finish setting up, any
+  mix including none; they get it next time they open the app); alias and email; **Your notes**: private to the coach (table
   `coach_notes`), newest first, two-tap delete. Claude reads them in stage B step 5.
 - Server limits for the coach writing an athlete's data: plans, saved running months and settings only;
   their logs and profile are never changed by the coach.

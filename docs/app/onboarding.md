@@ -23,7 +23,8 @@ them: `docs/programs/README.md` (Programs and onboarding). Replaces "go to Setti
 6. **Your week**: days they can train → which of those for running (hint from the goal) → long-run day →
    time per session → days with more time (can skip) → same day OK (if both).
 7. **Coaching style**: short / a bit of the why / all the detail, plus anything else.
-8. **Review**: every answer with Edit links → **Send to Coach Sam** → "first plan within 2 days".
+8. **Review**: every answer with Edit links → **Send to Coach Sam** → "first plan within 2 days". Athletes start with no program; the coach sets it in their Notes after
+   reading the answers.
 - On strength screens and Your week, each question appears once the one before it is answered (all show when
   editing later). Answers save as they go.
 

@@ -828,7 +828,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.12.10.2";
+const APP_VERSION="2026.12.10.3";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -3032,7 +3032,7 @@ let athletes=null,athErr=false;
 const AV_COLS=["#2563eb","#15803d","#9333ea","#0e7490","#be185d","#a16207","#4f46e5","#047857"];
 const avCol=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return AV_COLS[h%AV_COLS.length]};
 const progNames=P=>(P||[]).map(k=>PROG_NAME[k]||k).join(" · ");
-const athStatus=a=>a.agreed?progNames(a.programs):a.seen?"Signed in · hasn't agreed yet":"Invited · hasn't signed in yet";
+const athStatus=a=>a.agreed?(progNames(a.programs)||"No program yet"):a.seen?"Signed in · hasn't agreed yet":"Invited · hasn't signed in yet";
 const obTag=a=>{if(!a.agreed)return "";const o=a.onboard;
   if(o&&o.done)return a.planned?"":`<div><span class="dtag" style="background:color-mix(in srgb,var(--good) 15%,var(--card));color:var(--good)">Ready for first plan</span></div>`;
   return `<div><span class="dtag">${o&&o.step?`Setting up · ${Math.min(o.step,o.total||o.step)} of ${o.total||"?"}`:"Hasn't started setting up"}</span></div>`};
@@ -3064,26 +3064,23 @@ function renderDrawer(){
 function openC(html){$("cBody").innerHTML=html;$("cModal").classList.remove("hidden");$("cBody").scrollTop=0}
 function closeC(){$("cModal").classList.add("hidden");inboxOpen=false}
 function nextAlias(){let n=0;(athletes||[]).forEach(a=>{const m=/^A-(\d+)$/i.exec(a.alias);if(m)n=Math.max(n,+m[1])});return "A-"+String(n+1).padStart(2,"0")}
-let addProgs=["ss"];
 function addForm(v,err){v=v||{};
   openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Add athlete</h2><button class="lnk" data-cm="cclose">Cancel</button></div>
     <form id="addF" autocomplete="off">
     <div class="fl">Name</div><input id="aName" maxlength="60" value="${esc(v.name||"")}" placeholder="First and last name"><div class="hint">Only you see this.</div>
     <div class="fl">Email</div><input id="aEmail" type="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" value="${esc(v.email||"")}" placeholder="name@example.com"><div class="hint">They sign in with exactly this address (their Google account address, for Sign in with Google).</div>
     <div class="fl">Alias for Claude</div><input id="aAlias" maxlength="20" value="${esc(v.alias||nextAlias())}"><div class="hint">What your AI assistant sees instead of their name. Suggested next number.</div>
-    <div class="fl">Programs</div><div class="chipset" id="aProgs">${[["ss","Starting Strength"],["run","Running"]].map(([k,t])=>`<button type="button" class="${addProgs.includes(k)?"on":""}" data-aprog="${k}">${t}</button>`).join("")}</div>
-    <div class="hint">Changing them later comes with the coach view (next step). Running athletes set their goal and run days themselves.</div>
+    <div class="hint" style="margin-top:12px">They answer setup questions when they first sign in. You choose their program afterwards, in their Notes.</div>
     ${err?`<div class="banner warn" style="margin-top:12px">${esc(err)}</div>`:""}
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" data-cm="cclose">Cancel</button><button class="btn pri" id="aSave">Add athlete</button></div></form>`);
   $("addF").onsubmit=e=>{e.preventDefault();saveAthlete()};
 }
 const ADD_ERR={need_name:"Add their name.",bad_email:"That email doesn't look right.",is_coach:"That's your own email. Athletes need their own.",
-  bad_alias:"The alias can use letters, numbers, spaces and - only (up to 20).",need_program:"Pick at least one program.",
+  bad_alias:"The alias can use letters, numbers, spaces and - only (up to 20).",
   already_added:"That email is already on your athlete list.",alias_taken:"Another athlete already has that alias.",network:"Couldn't reach the app's server. Check your connection and try again."};
 async function saveAthlete(){
-  const v={name:$("aName").value.trim(),email:$("aEmail").value.trim(),alias:$("aAlias").value.trim(),programs:addProgs.slice()};
+  const v={name:$("aName").value.trim(),email:$("aEmail").value.trim(),alias:$("aAlias").value.trim(),programs:[]};
   if(!v.name)return addForm(v,ADD_ERR.need_name);
-  if(!v.programs.length)return addForm(v,ADD_ERR.need_program);
   const b=$("aSave");b.disabled=true;b.textContent="Adding…";
   try{const j=await coachFetch("athletes",v);loadAthletes();addedView(j.athlete,j.access)}
   catch(e){addForm(v,ADD_ERR[e]||"Something went wrong. Try again.")}
@@ -3110,7 +3107,7 @@ function athleteView(email){
   const d=t=>t?new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
   openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">${esc(a.name)} <span class="mute" style="font-weight:400">· ${esc(a.alias)}</span></h2><button class="lnk" data-cm="cclose">Close</button></div>
     <div class="mute" style="margin-top:6px">${esc(a.email)}</div>
-    <div style="margin-top:10px;font-size:14px">${esc(progNames(a.programs))}</div>
+    <div style="margin-top:10px;font-size:14px">${esc(progNames(a.programs)||"No program yet")}</div>
     <div class="mute" style="margin-top:4px">Added ${d(a.added)}${a.agreed?` · agreed to the privacy terms ${d(a.agreed)}`:a.seen?" · signed in, hasn't agreed yet":" · hasn't signed in yet"}</div>
     <div class="fl" style="margin-top:14px">Invite</div><div class="invite" id="invTxt">${esc(inviteText(a))}</div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-cm="copy">Copy invite</button></div>
@@ -3157,7 +3154,7 @@ function renderNotes(){
   $("nProf").textContent=prof||"Nothing written yet.";$("nProf").closest(".card").classList.toggle("hidden",!prof);
   $("nProfBy").textContent=prof?`Written by ${VIEW.name.split(" ")[0]} in Settings → Athlete profile.`:`${VIEW.name.split(" ")[0]} can write about themselves in Settings → Athlete profile.`;
   $("nProgs").innerHTML=[["ss","Starting Strength"],["run","Running"]].map(([k,t])=>`<button type="button" class="${(VIEW.programs||[]).includes(k)?"on":""}" data-nprog="${k}">${t}</button>`).join("");
-  $("nProgHint").textContent=`${VIEW.name.split(" ")[0]} sees the change the next time they open the app.`;
+  $("nProgHint").textContent=`${(VIEW.programs||[]).length?"":"No program yet. "}${VIEW.name.split(" ")[0]} sees a change the next time they open the app.`;
   $("nWho").textContent=`Alias ${VIEW.alias} · ${VIEW.email}`;
   if(vNotes===null){$("nList").innerHTML=`<div class="mute">Loading…</div>`;loadNotes()}
   else $("nList").innerHTML=vNotes.length?vNotes.map(n=>`<div class="cnote">${esc(n.text)}<div class="mute"><span>${new Date(n.at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</span><button class="lnk" style="font-size:12px;padding:2px 0" data-ndel="${esc(n.id)}">Delete</button></div></div>`).join(""):`<div class="mute" style="margin-top:8px">No notes yet about ${first}.</div>`;
@@ -3170,7 +3167,6 @@ $("nForm").onsubmit=async e=>{e.preventDefault();const t=$("nText").value.trim()
 $("v-notes").addEventListener("click",async e=>{
   const pr=e.target.closest("[data-nprog]");
   if(pr){const k=pr.dataset.nprog,cur=VIEW.programs||[],next=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);
-    if(!next.length){toast("Keep at least one program");return}
     try{const j=await coachFetch(vq("athlete"),{programs:next});VIEW.programs=j.programs;localStorage.setItem(LSVIEW,JSON.stringify(VIEW));viewPrograms();writeSettings();renderAll();renderNotes();toast("Programs updated")}
     catch(err){toast("Couldn't change programs. Try again.")}return}
   const d=e.target.closest("[data-ndel]");
@@ -3182,15 +3178,13 @@ try{const t=sessionStorage.getItem("tlc_toast");if(t){sessionStorage.removeItem(
 
 $("menuBtn").onclick=openDrawer;
 document.addEventListener("click",e=>{
-  const ap=e.target.closest("[data-aprog]");
-  if(ap){const k=ap.dataset.aprog;addProgs=addProgs.includes(k)?addProgs.filter(x=>x!==k):addProgs.concat(k);ap.classList.toggle("on",addProgs.includes(k));return}
   const at=e.target.closest("[data-ath]");if(at){closeDrawer();const a=(athletes||[]).find(x=>x.email===at.dataset.ath);
     if(a&&a.agreed)openView(a);else athleteView(at.dataset.ath);return}
   const t=e.target.closest("[data-cm]");if(!t)return;const a=t.dataset.cm;
   if(a==="close")closeDrawer();
   else if(a==="me")leaveView();
-  else if(a==="add"){closeDrawer();addProgs=["ss"];addForm()}
-  else if(a==="addmore"){addProgs=["ss"];addForm()}
+  else if(a==="add"){closeDrawer();addForm()}
+  else if(a==="addmore"){addForm()}
   else if(a==="check"){closeDrawer();setupCheck()}
   else if(a==="inbox")openInbox();
   else if(a==="cclose")closeC();

@@ -250,7 +250,6 @@ async function coachApi(req, env, url, coachEmail, ctx) {
     if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: "bad_email" }, 400);
     if (email === coachEmail) return json({ error: "is_coach" }, 400);
     if (!ALIAS_RE.test(alias)) return json({ error: "bad_alias" }, 400);
-    if (!programs.length) return json({ error: "need_program" }, 400);
     const taken = await db.prepare(`SELECT email FROM people WHERE removed = 0 AND (email = ?1 OR lower(alias) = lower(?2))`)
       .bind(email, alias).all();
     if (taken.results.some(r => r.email === email)) return json({ error: "already_added" }, 409);
@@ -310,7 +309,6 @@ async function coachApi(req, env, url, coachEmail, ctx) {
     }
     if (url.pathname === "/api/coach/athlete" && req.method === "POST") {
       const programs = Array.isArray(b.programs) ? PROGRAMS.filter(p => b.programs.includes(p)) : [];
-      if (!programs.length) return json({ error: "need_program" }, 400);
       await db.prepare(`UPDATE people SET programs = ?2 WHERE email = ?1`).bind(a.email, JSON.stringify(programs)).run();
       return json({ ok: true, programs });
     }
