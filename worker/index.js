@@ -6,6 +6,8 @@
 // Who may use the app (lock 2, after Cloudflare's own guest list): the coach (COACH_EMAIL, a private
 // Cloudflare secret, not in this code) and the athletes the coach added (table `people`).
 // Each person only ever reads and writes their own data.
+import { vapidKeys, validPushEndpoint } from "./push.js";
+import * as M from "./messages.js";
 
 const MAX_CHANGES = 500;          // per request; the app sends bigger uploads in chunks
 const MAX_DATA = 64 * 1024;       // per record, in characters
@@ -17,11 +19,11 @@ const PROGRAMS = ["ss", "run"];
 const AGREEMENT = "2026-12-09"; // version of the first-sign-in privacy agreement (app/index.html shows it)
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/api/")) {
       try {
-        return await api(req, env, url);
+        return await api(req, env, url, ctx);
       } catch (e) {
         return json({ error: "server_error" }, 500);
       }
@@ -30,7 +32,7 @@ export default {
   },
 };
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const user = await whoIs(req, env, url);
   if (!user) return json({ error: "not_signed_in" }, 401);
   if (!env.DB) return json({ error: "no_database" }, 503);
@@ -62,17 +64,55 @@ async function api(req, env, url) {
 
   if (url.pathname.startsWith("/api/coach/")) {
     if (!coach) return json({ error: "coach_only" }, 403);
-    return coachApi(req, env, url, user);
+    return coachApi(req, env, url, user, ctx);
   }
 
-  if (url.pathname === "/api/sync" && req.method === "POST") return syncFor(req, env, user, null);
+  if (url.pathname === "/api/sync" && req.method === "POST") return syncFor(req, env, user, null, ctx, url.origin);
+
+  // Notifications on this phone (both roles). Only real browser push services are accepted.
+  if (url.pathname === "/api/push/key" && req.method === "GET") {
+    const k = await vapidKeys(env.DB);
+    return json({ key: k.publicKey, prefs: coach ? await M.getPrefs(env, user) : null });
+  }
+  if (url.pathname.startsWith("/api/push/") && req.method === "POST") {
+    let b;
+    try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+    if (url.pathname === "/api/push/sub") {
+      const s = b && b.sub, keys = s && s.keys;
+      if (!s || !validPushEndpoint(s.endpoint) || !keys || !/^[A-Za-z0-9_-]{80,100}$/.test(keys.p256dh || "") || !/^[A-Za-z0-9_-]{16,30}$/.test(keys.auth || ""))
+        return json({ error: "bad_subscription" }, 400);
+      await env.DB.prepare(`INSERT INTO push_subs (endpoint, user, p256dh, auth, at) VALUES (?1, ?2, ?3, ?4, ?5)
+        ON CONFLICT(endpoint) DO UPDATE SET user = excluded.user, p256dh = excluded.p256dh, auth = excluded.auth, at = excluded.at`)
+        .bind(s.endpoint, user, keys.p256dh, keys.auth, Date.now()).run();
+      return json({ ok: true });
+    }
+    if (url.pathname === "/api/push/unsub") {
+      await env.DB.prepare(`DELETE FROM push_subs WHERE endpoint = ?1 AND user = ?2`).bind(String(b.endpoint || ""), user).run();
+      return json({ ok: true });
+    }
+    if (url.pathname === "/api/push/prefs" && coach) return json({ ok: true, prefs: await M.setPrefs(env, user, b || {}) });
+    return json({ error: "not_found" }, 404);
+  }
+
+  // The athlete's conversation with the coach.
+  if (!coach && url.pathname === "/api/msgs" && req.method === "GET") return json(await M.thread(env.DB, user));
+  if (!coach && url.pathname === "/api/msgs" && req.method === "POST") {
+    let b;
+    try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+    const r = await M.send(env, user, "athlete", b || {}, ctx, url.origin, { athlete: person.name });
+    return r.error ? json(r, 400) : json(r);
+  }
+  if (!coach && url.pathname === "/api/msgs/read" && req.method === "POST") {
+    await M.markRead(env.DB, user, "athlete");
+    return json({ ok: true });
+  }
   return json({ error: "not_found" }, 404);
 }
 
 // Saves a device's changes and returns everything newer than its cursor, for one person's data.
 // coachWrites: when the coach works on an athlete's training, only plans, saved running months and
 // settings (e.g. a lift reset) may change; the athlete's logs and profile are theirs and are left alone.
-async function syncFor(req, env, user, coachWrites) {
+async function syncFor(req, env, user, coachWrites, ctx, origin) {
   let body;
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   const since = Number.isFinite(body.since) ? body.since : 0;
@@ -81,6 +121,17 @@ async function syncFor(req, env, user, coachWrites) {
 
   const seq = Date.now();
   const stmts = [];
+  // Planned sessions as they are now, to describe changes in the conversation (athletes only, not the coach's own log).
+  const tracked = [];
+  const people = await env.DB.prepare(`SELECT email FROM people WHERE email = ?1`).bind(user).first();
+  const planIds = people ? changes.filter(c => c && c.kind === "plan" && typeof c.id === "string" && ID_RE.test(c.id)).map(c => c.id) : [];
+  const before = new Map();
+  for (let i = 0; i < planIds.length; i += 90) {
+    const ids = planIds.slice(i, i + 90);
+    const { results } = await env.DB.prepare(`SELECT id, data, updated, deleted FROM records WHERE user = ?1 AND kind = 'plan' AND id IN (${ids.map((_, j) => "?" + (j + 2)).join(",")})`)
+      .bind(user, ...ids).all();
+    for (const r of results) before.set(r.id, r);
+  }
   for (const c of changes) {
     if (!c || !KINDS.has(c.kind) || typeof c.id !== "string" || !ID_RE.test(c.id)) return json({ error: "bad_change" }, 400);
     const updated = Number(c.updated);
@@ -89,6 +140,10 @@ async function syncFor(req, env, user, coachWrites) {
     const deleted = c.deleted ? 1 : 0;
     const data = deleted ? null : JSON.stringify(c.data ?? null);
     if (data && data.length > MAX_DATA) return json({ error: "record_too_big" }, 413);
+    if (people && c.kind === "plan") {
+      const o = before.get(c.id);
+      if (!o || updated > o.updated) tracked.push({ updated, old: o && !o.deleted ? safeParse(o.data) : null, now: deleted ? null : (c.data ?? null) });
+    }
     // Last writer wins: an older edit never replaces a newer one.
     stmts.push(env.DB.prepare(
       `INSERT INTO records (user, kind, id, data, updated, deleted, seq) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
@@ -98,6 +153,7 @@ async function syncFor(req, env, user, coachWrites) {
     ).bind(user, c.kind, c.id, data, updated, deleted, seq));
   }
   if (stmts.length) await env.DB.batch(stmts);
+  if (tracked.length) await M.recordPlanChanges(env, user, coachWrites ? "coach" : "athlete", M.planChangeLines(tracked), ctx, origin);
 
   // Send back everything that changed since the device last synced (5 s overlap so nothing
   // written at the same moment by another device is missed; re-sending a row is harmless).
@@ -132,14 +188,27 @@ async function ensureSchema(db) {
       id TEXT PRIMARY KEY, athlete TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL,
       deleted INTEGER NOT NULL DEFAULT 0)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS coach_notes_athlete ON coach_notes (athlete, at)`),
+    // Each athlete's conversation with the coach: by = athlete|coach, kind = msg|change (a plan-change line).
+    db.prepare(`CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY, athlete TEXT NOT NULL, by TEXT NOT NULL, kind TEXT NOT NULL,
+      text TEXT NOT NULL, about TEXT, at INTEGER NOT NULL)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS messages_athlete ON messages (athlete, at)`),
+    // How far each side has read each conversation (for unread counts and "Seen").
+    db.prepare(`CREATE TABLE IF NOT EXISTS reads (athlete TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (athlete, who))`),
+    // Phones with notifications turned on.
+    db.prepare(`CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, user TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS push_subs_user ON push_subs (user)`),
+    // Small server settings: the notification signing keys, the coach's notification choices, last-notified times.
+    db.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)`),
   ]);
   schemaReady = true;
 }
 
 /* ---------- coach: athletes (add, list, remove) and the readiness check ---------- */
 
-async function coachApi(req, env, url, coachEmail) {
+async function coachApi(req, env, url, coachEmail, ctx) {
   const db = env.DB;
+  if (url.pathname === "/api/coach/inbox" && req.method === "GET") return json({ inbox: await M.inbox(db) });
   if (url.pathname === "/api/coach/athletes" && req.method === "GET") {
     const { results } = await db.prepare(
       `SELECT email, name, alias, programs, added, agreed, seen FROM people WHERE removed = 0 ORDER BY added`).all();
@@ -189,20 +258,28 @@ async function coachApi(req, env, url, coachEmail) {
   }
 
   // Working on one athlete (coach view). Only athletes still on the list who have agreed.
-  if (url.pathname === "/api/coach/sync" || url.pathname.startsWith("/api/coach/notes") || url.pathname === "/api/coach/athlete") {
+  if (url.pathname === "/api/coach/sync" || url.pathname.startsWith("/api/coach/notes") || url.pathname === "/api/coach/athlete"
+      || url.pathname.startsWith("/api/coach/msgs")) {
     const email = (url.searchParams.get("athlete") || "").trim().toLowerCase();
-    const a = await db.prepare(`SELECT email, agreed FROM people WHERE email = ?1 AND removed = 0`).bind(email).first();
+    const a = await db.prepare(`SELECT email, name, agreed FROM people WHERE email = ?1 AND removed = 0`).bind(email).first();
     if (!a) return json({ error: "no_athlete" }, 404);
     if (url.pathname === "/api/coach/sync" && req.method === "POST") {
       if (!a.agreed) return json({ error: "not_agreed" }, 403);
-      return syncFor(req, env, a.email, true);
+      return syncFor(req, env, a.email, true, ctx, url.origin);
     }
+    if (url.pathname.startsWith("/api/coach/msgs") && !a.agreed) return json({ error: "not_agreed" }, 403);
+    if (url.pathname === "/api/coach/msgs" && req.method === "GET") return json(await M.thread(db, a.email));
+    if (url.pathname === "/api/coach/msgs/read" && req.method === "POST") { await M.markRead(db, a.email, "coach"); return json({ ok: true }); }
     if (url.pathname === "/api/coach/notes" && req.method === "GET") {
       const { results } = await db.prepare(`SELECT id, text, at FROM coach_notes WHERE athlete = ?1 AND deleted = 0 ORDER BY at DESC`).bind(a.email).all();
       return json({ notes: results });
     }
     let b;
     try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+    if (url.pathname === "/api/coach/msgs" && req.method === "POST") {
+      const r = await M.send(env, a.email, "coach", b || {}, ctx, url.origin, { athlete: a.name });
+      return r.error ? json(r, 400) : json(r);
+    }
     if (url.pathname === "/api/coach/notes" && req.method === "POST") {
       const text = typeof b.text === "string" ? b.text.trim().slice(0, 4000) : "";
       if (!text) return json({ error: "empty" }, 400);
@@ -315,6 +392,7 @@ async function accessList(env, email, action) {
 function isCoach(env, email) {
   return typeof env.COACH_EMAIL === "string" && env.COACH_EMAIL.trim() !== "" && email === env.COACH_EMAIL.trim().toLowerCase();
 }
+function safeParse(s) { try { return JSON.parse(s); } catch { return null; } }
 function parsePrograms(s) { try { const a = JSON.parse(s); return Array.isArray(a) ? a.filter(p => PROGRAMS.includes(p)) : []; } catch { return []; } }
 function addDaysIso(d, n) { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 function clip(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, n) : ""; }

@@ -42,12 +42,12 @@ Both mocked up and approved by the owner first (coach-menu and coach-view mockup
   "Before you start" tips depend on their programs. Link to the full privacy policy (`/privacy`).
 - After that they get the athlete view (see `athlete-view.md`): Schedule tab, no coach tools, their
   programs from the coach. Settings → Privacy shows when they agreed; to withdraw they talk to the coach.
-- Messages with the coach stay demo-only until stage B step 3.
+- Messages with the coach: see `messages.md` (step 3).
 
 ## Coach view of an athlete (step 2)
 - Opening an athlete reloads the app in coach view: a bar in the athlete's colour with their name and
   alias and **Back to me** on every screen; header says "Coach view"; no Log tab, no Settings gear.
-  Tabs: **Training**, **Progress**, **Notes**. ☰ still switches to Me or another athlete.
+  Tabs: **Training**, **Progress**, **Messages**, **Notes**. ☰ still switches to Me or another athlete.
 - Their data loads fresh from the server each time into separate keys (`tlc_v_*`, choice in
   `tlc_view_v1`) and is deleted from the device on Back to me (kept only if a change hasn't synced yet).
   Needs a connection.
@@ -63,4 +63,4 @@ Both mocked up and approved by the owner first (coach-menu and coach-view mockup
   `coach_notes`), newest first, two-tap delete. Claude reads them in stage B step 5.
 - Server limits for the coach writing an athlete's data: plans, saved running months and settings only;
   their logs and profile are never changed by the coach.
-- Not yet: messages and notifications (step 3).
+- **Messages** tab and ☰ → Inbox: see `messages.md` (step 3).

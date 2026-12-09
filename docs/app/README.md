@@ -9,4 +9,5 @@ One file per area. Each describes what the owner decided, so changes keep to it.
 - `settings.md` — Settings, programs on/off, coming back after a break, feel score
 - `athlete-view.md` — demo mode and the athlete view
 - `coach.md` — ☰ coach menu, Add athlete (also updates Cloudflare's sign-in list), athletes' first sign-in and agreement, coach view of an athlete (Training, Progress, Notes)
+- `messages.md` — messages between athletes and the coach, Inbox, plan-change lines, notifications
 - `style.md` — look and feel

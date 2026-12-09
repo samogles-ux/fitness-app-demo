@@ -21,6 +21,17 @@ How the app is built, where data lives, and how devices sync.
   settings), `GET|POST /api/coach/notes`, `POST /api/coach/notes/delete`, `POST /api/coach/athlete`
   (programs). Table `coach_notes` (id, athlete, text, at, deleted). POSTs from other websites are refused
   (Origin check).
+- Messages (step 3, `worker/messages.js`, see `docs/app/messages.md`): table `messages` (id, athlete, by
+  athlete|coach, kind msg|change, text, about JSON {date,label}, at) and `reads` (athlete, who, at). Athlete:
+  `GET|POST /api/msgs`, `POST /api/msgs/read`. Coach: `GET /api/coach/inbox`, `GET|POST /api/coach/msgs?athlete=`,
+  `POST /api/coach/msgs/read?athlete=`. Plan-change lines are written by sync (both `/api/sync` for athletes and
+  `/api/coach/sync`), comparing the planned session before and after.
+- Notifications (`worker/push.js`): Web Push with VAPID keys made on first use (table `kv`, key `vapid`),
+  subscriptions in `push_subs` (endpoint, user, p256dh, auth, at; only real browser push services accepted,
+  removed when the service says it's gone). `GET /api/push/key` (+ coach prefs), `POST /api/push/sub`,
+  `/api/push/unsub`, `/api/push/prefs` (coach: `{msg, chg}`, in `kv` `prefs:<email>`; last plan-change
+  notification per athlete in `kv` `chgpush:<email>`). Sent after the reply (`ctx.waitUntil`). `app/sw.js` shows
+  them and opens `/#inbox` (coach) or `/#msg` (athlete).
 - Private secrets (Worker → Settings → Variables and Secrets; never in the repo): `COACH_EMAIL`,
   `CF_API_TOKEN` (Access: Policies — Read + Edit; lets Add athlete/Remove edit "Allowed people",
   found by the name in the `ACCESS_POLICY_NAME` var; account in the `CF_ACCOUNT_ID` var).
@@ -38,6 +49,8 @@ How the app is built, where data lives, and how devices sync.
   `tlc_fill_v1` remembers the Fill my week choices. `tlc_blocks_v1` holds the saved running months.
   Settings also hold `run: {goal, days:[0–6, Mon=0], long}` (Running goal, run days, long-run day).
   Coach view keeps the athlete's copy under `tlc_v_*` (choice in `tlc_view_v1`), removed on Back to me.
+  `tlc_msgs_v1` caches the conversation (`{msgs, coachRead, athleteRead}`; `tlc_v_msgs_v1` in coach view);
+  `tlc_pushask_v1` = the notification prompt was answered.
   `tlc_me_v1` remembers who's signed in (`/api/me`: email, role, and for athletes name, alias, programs, agreed).
 - Backup file: `training-backup-YYYY-MM-DD.json` =
   `{app:"training-log-coach", format:1, exportedAt, counts, ctx, settings, blocks, entries, plans}`.

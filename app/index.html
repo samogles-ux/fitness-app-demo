@@ -246,15 +246,32 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 .chat .badge{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:999px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .tagby{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px;background:#dbeafe;color:#1d4ed8;vertical-align:middle}
 @media (prefers-color-scheme:dark){.tagby{background:#1e3a5f;color:#93c5fd}}
-.thread{display:flex;flex-direction:column;gap:8px;padding-bottom:90px}
+.thread{display:flex;flex-direction:column;gap:8px;padding-bottom:130px}
 .mday{text-align:center;font-size:12px;color:var(--mute);margin:8px 0 2px}
 .msg{max-width:82%;padding:8px 12px;border-radius:16px;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
 .msg small{display:block;opacity:.7;font-size:11px;margin-top:3px}
-.msg.coach{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
-.msg.athlete{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
-.msg.system{align-self:center;background:var(--accent-soft);color:var(--ink);border-radius:10px;font-size:13px;max-width:92%}
+.msg.in{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.out{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.msg.system{align-self:center;background:var(--accent-soft);color:var(--ink);border-radius:10px;font-size:13px;max-width:92%;text-align:center}
+.msg .about{display:block;font-size:12.5px;font-weight:600;border-radius:8px;padding:4px 8px;margin:0 -2px 5px;background:var(--accent-soft);color:var(--ink)}
+.msg.out .about{background:rgba(255,255,255,.2);color:#fff}
+.seen{align-self:flex-end;font-size:11.5px;color:var(--mute);margin-top:-4px}
+.mreply{text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
+.mpush{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:14px;margin:4px 0 10px}
+.mpush .row{margin-top:8px;gap:8px}
+.irow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;color:var(--ink);font:inherit}
+.irow:first-of-type{border-top:0}
+.irow .f{flex:1;min-width:0}.irow .f b{display:block;font-size:14.5px}
+.irow .p{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .r{flex:none;font-size:12px;color:var(--mute);text-align:right}
+.irow .av{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.udot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:5px}
+.ipill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:4px;background:var(--accent-soft);color:var(--ink);vertical-align:middle}
 .composer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
-.composer div{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.composer>div{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.composer>.cabout{align-items:center;justify-content:space-between;font-size:13px;font-weight:600;background:var(--accent-soft);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+.composer>.cabout.hidden{display:none}
+.composer .cabout button{border:0;background:none;color:var(--mute);font-size:16px;width:auto;height:auto;padding:0 2px}
 .composer textarea{min-height:44px;max-height:140px;border-radius:22px;padding:10px 14px;resize:none}
 .composer button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
 .hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -445,7 +462,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 <div class="wrap">
   <div id="pubBar" class="demobar hidden" style="background:repeating-linear-gradient(135deg,#1e3a8a,#1e3a8a 10px,#1d4ed8 10px,#1d4ed8 20px)"><span>LIVE DEMO · sample athlete · try anything</span><button id="pubReset" style="color:#1d4ed8">Reset</button></div>
   <div id="demoBar" class="demobar hidden"><span>DEMO · athlete view · changes aren't saved</span><button id="demoExit">Exit</button></div>
-  <div class="hdr"><div class="hl"><button class="gear hidden" id="menuBtn" aria-label="Coach menu" title="Coach menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="hdr"><div class="hl"><button class="gear chat hidden" id="menuBtn" aria-label="Coach menu" title="Coach menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="badge hidden" id="menuBadge"></span></button>
     <div><h1>Training Log &amp; Coach</h1>
     <div class="sub" id="hdrSub">Log lifts and runs → get next-session targets.</div></div></div>
     <div class="hbtns"><button class="gear chat hidden" id="chatBtn" aria-label="Messages with your coach" title="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge hidden" id="chatBadge"></span></button>
@@ -457,6 +474,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
     <button class="tab on" data-t="log">Log</button>
     <button class="tab" data-t="plan">Training</button>
     <button class="tab" data-t="prog">Progress</button>
+    <button class="tab hidden" data-t="msg">Messages</button>
     <button class="tab hidden" data-t="notes">Notes</button>
   </div>
 
@@ -600,9 +618,10 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 
   <!-- MESSAGES (athlete view) -->
   <section id="v-msg" class="hidden">
-    <div class="row" style="justify-content:space-between;margin:6px 0"><button class="lnk" id="msgBack">‹ Back</button><h2 style="margin:0;font-size:18px">Coach Sam</h2><span style="width:50px"></span></div>
+    <div class="row" id="msgHead" style="justify-content:space-between;margin:6px 0"><button class="lnk" id="msgBack">‹ Back</button><h2 style="margin:0;font-size:18px">Coach Sam</h2><span style="width:50px"></span></div>
+    <div id="msgPush"></div>
     <div id="thread" class="thread"></div>
-    <div class="composer"><div><textarea id="msgText" placeholder="Ask your coach…" rows="1"></textarea><button id="msgSend" aria-label="Send">↑</button></div></div>
+    <div class="composer"><div class="cabout hidden" id="msgAbout"></div><div><textarea id="msgText" placeholder="Message Coach Sam…" rows="1"></textarea><button id="msgSend" aria-label="Send">↑</button></div></div>
   </section>
 
   <!-- SETTINGS -->
@@ -640,6 +659,10 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
       <h2>Privacy</h2>
       <div class="mute">Coach Sam can see everything you log here: sessions, notes, your schedule, your profile and your messages. That's how your coaching stays personal.</div>
       <div class="mute" id="privAgree" style="margin-top:8px"></div>
+    </div>
+    <div class="card hidden" id="notifCard">
+      <h2>Notifications</h2>
+      <div id="notifBody"></div>
     </div>
     <div class="card" id="syncCard">
       <h2>Sync</h2>
@@ -781,7 +804,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.12.09.2";
+const APP_VERSION="2026.12.09.3";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -1755,6 +1778,7 @@ function findItem(key){const id=key.slice(2),o=key[0]==="p"?plans.find(x=>x.id==
 function openDetail(key){sModalKey=key;$("sModal").classList.remove("hidden");renderDetail()}
 function closeDetail(){sModalKey=null;$("sModal").classList.add("hidden")}
 const mbubs=(arr,reps)=>`<span class="mbubs">${arr.map(r=>`<i class="${r===0?"zero":r<reps?"low":""}">${r}</i>`).join("")}</span>`;
+let sAbout=null;
 function renderDetail(){
   const it=sModalKey&&findItem(sModalKey);if(!it){closeDetail();return}
   const {p,e,st}=it,t=todayISO(),date=(e||p).date;
@@ -1790,14 +1814,17 @@ function renderDetail(){
     :st==="done"&&e?B("editlog","Edit what I did","grow")+B("unlog","Undo log","danger")
     :st==="done"?B("log","Log it","pri grow")+B("undone","Not done","")
     :B("editlog","Edit","grow")+B("delentry","Delete","danger");
+  sAbout={date,label:`${dow(date)}, ${mday(date)} · ${title}${st==="done"?" · Done":st==="miss"?" · Missed":""}`};
+  const ask=!VIEW&&(DEMO||REAL_ATHLETE)?`<button class="lnk" data-sa="ask" style="margin-top:10px;display:block">💬 Ask Coach Sam about this</button>`:"";
   $("sBody").innerHTML=`<div class="sh c-${esc(it.act)}"><div class="f"><h3>${esc(title)}</h3>
       <div class="mute">${dow(date)} ${mday(date)}${date.slice(0,4)!==t.slice(0,4)?", "+date.slice(0,4):""} · ${pill}${byTag(p)}</div></div>
-      <button class="x" data-sa="close" aria-label="Close">×</button></div>${body}<div class="acts">${acts}</div>`;
+      <button class="x" data-sa="close" aria-label="Close">×</button></div>${body}<div class="acts">${acts}</div>${ask}`;
 }
 $("sModal").onclick=async e=>{
   if(e.target.id==="sModal"){closeDetail();return}
   const b=e.target.closest("[data-sa]");if(!b)return;const a=b.dataset.sa,it=findItem(sModalKey||"");
   if(a==="close"||!it){closeDetail();return}
+  if(a==="ask"){askAbout(sAbout);return}
   const two=()=>{if(b.dataset.armed)return true;b.dataset.armed="1";b.textContent="Tap to confirm";
     setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;renderDetail()}},3000);return false};
   if(a==="log"){closeDetail();logFromPlan(it.p,true);return}
@@ -2564,49 +2591,186 @@ window.addEventListener("online",runSync);
 window.addEventListener("offline",()=>{if(sync.started){syncState="offline";renderSync()}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")runSync()});
 setInterval(()=>{if(document.visibilityState==="visible")runSync()},60000);
-/* ---------- messages with your coach (athlete view) ---------- */
-const LM=KEY("tlc_msgs_v1"),LMR=KEY("tlc_msgsread_v1");
-let msgs=[];try{msgs=JSON.parse(localStorage.getItem(LM)||"[]")}catch(e){msgs=[]}
-const saveMsgs=()=>{try{localStorage.setItem(LM,JSON.stringify(msgs))}catch(e){}};
+/* ---------- messages between an athlete and the coach (stage B step 3; docs/app/messages.md) ----------
+   One conversation per athlete, kept on the server. The athlete sees it from 💬; the coach in the athlete's
+   coach view (Messages tab) and in ☰ → Inbox. Demo mode keeps a sample conversation on this device only. */
+const LM=KEY("tlc_msgs_v1");
+const MINE=VIEW?"coach":"athlete";
+const msgLive=()=>!DEMO&&(!!VIEW||(REAL_ATHLETE&&!!ME&&!!ME.agreed));
+let thr={msgs:[],coachRead:0,athleteRead:0},thrLoaded=false,msgAbout=null,sending=false;
+try{const c=JSON.parse(localStorage.getItem(LM)||"null");
+  if(Array.isArray(c))thr.msgs=c.map(m=>m.from?{id:m.id,by:m.from==="system"?"coach":m.from,kind:m.from==="system"?"change":"msg",text:m.text,at:m.ts}:m); // demo sample
+  else if(c&&Array.isArray(c.msgs))thr=c}catch(e){}
+const saveThr=()=>{try{localStorage.setItem(LM,JSON.stringify(thr))}catch(e){}};
 function sampleThread(){ // demo only: a sample conversation so the screen can be shown
   const at=(daysAgo,h,m)=>{const d=new Date();d.setDate(d.getDate()-daysAgo);d.setHours(h,m,0,0);return Math.min(d.getTime(),Date.now()-6e4)};
   return [
-    {id:uid(),from:"athlete",text:"Clean felt slow today, form or just tired from the race?",ts:at(11,16,12)},
-    {id:uid(),from:"coach",text:"Probably fatigue after the 10k. Keep 135 next time, and film one set if you can.",ts:at(11,18,40)},
-    {id:uid(),from:"athlete",text:"6 mi felt like too much yesterday, cut it to 4. OK?",ts:at(2,8,5)},
-    {id:uid(),from:"coach",text:"Totally fine. I trimmed Sunday too so the week stays smart.",ts:at(2,9,30)},
-    {id:uid(),from:"system",text:"📅 Coach updated your plan · Sun: Easy 6 mi → 5 mi",ts:at(2,9,31)},
-    {id:uid(),from:"coach",text:"Nice work this week. Long run Saturday: easy pace, fuel every 45 min.",ts:Date.now()-45*6e4}];
+    {id:uid(),by:"athlete",kind:"msg",text:"Clean felt slow today, form or just tired from the race?",at:at(11,16,12)},
+    {id:uid(),by:"coach",kind:"msg",text:"Probably fatigue after the 10k. Keep 135 next time, and film one set if you can.",at:at(11,18,40)},
+    {id:uid(),by:"athlete",kind:"msg",text:"6 mi felt like too much yesterday, cut it to 4. OK?",at:at(2,8,5)},
+    {id:uid(),by:"coach",kind:"msg",text:"Totally fine. I trimmed Sunday too so the week stays smart.",at:at(2,9,30)},
+    {id:uid(),by:"coach",kind:"change",text:"changed Sun easy run 6 mi → easy run 5 mi",at:at(2,9,31)},
+    {id:uid(),by:"coach",kind:"msg",text:"Nice work this week. Long run Saturday: easy pace, fuel every 45 min.",at:Date.now()-45*6e4}];
 }
-function lastRead(){try{return +localStorage.getItem(LMR)||0}catch(e){return 0}}
-function renderChatBadge(){
-  const n=msgs.filter(m=>m.from==="coach"&&m.ts>lastRead()).length;
-  $("chatBadge").textContent=n;$("chatBadge").classList.toggle("hidden",!n);
+const myRead=()=>MINE==="coach"?thr.coachRead:thr.athleteRead;
+const theirRead=()=>MINE==="coach"?thr.athleteRead:thr.coachRead;
+const unreadIn=()=>thr.msgs.filter(m=>m.kind==="msg"&&m.by!==MINE&&m.at>myRead()).length;
+function renderChatBadge(){const n=VIEW?0:unreadIn();$("chatBadge").textContent=n;$("chatBadge").classList.toggle("hidden",!n)}
+async function jfetch(path,body){
+  const r=await fetch(path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",redirect:"manual",cache:"no-store"});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||!j)throw (j&&j.error)||"network";
+  return j;
 }
-function openThread(){
-  const fmtDay=ts=>{const d=new Date(ts),iso=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-    return iso===todayISO()?"Today":iso===addDays(todayISO(),-1)?"Yesterday":`${dow(iso)}, ${mday(iso)}`};
-  const time=ts=>new Date(ts).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-  let last="",html="";
-  [...msgs].sort((a,b)=>a.ts-b.ts).forEach(m=>{const day=fmtDay(m.ts);if(day!==last){html+=`<div class="mday">${esc(day)}</div>`;last=day}
-    html+=m.from==="system"?`<div class="msg system">${esc(m.text)}</div>`:`<div class="msg ${m.from}">${esc(m.text)}<small>${time(m.ts)}</small></div>`});
-  $("thread").innerHTML=html||`<div class="mute" style="text-align:center;margin-top:30px">Ask Coach Sam anything about your training.</div>`;
-  try{localStorage.setItem(LMR,String(Date.now()))}catch(e){}renderChatBadge();
+const msgPath=(read)=>VIEW?`api/coach/msgs${read?"/read":""}?athlete=${encodeURIComponent(VIEW.email)}`:`api/msgs${read?"/read":""}`;
+async function loadThread(){
+  if(!msgLive())return;
+  try{const j=await jfetch(msgPath());thr={msgs:j.msgs||[],coachRead:j.coachRead||0,athleteRead:j.athleteRead||0};thrLoaded=true;saveThr()}catch(e){return}
+  renderChatBadge();if(curTab==="msg"){renderThread();markRead()}
+}
+async function markRead(){
+  if(!msgLive()||document.visibilityState!=="visible"||curTab!=="msg")return;
+  if(!thr.msgs.some(m=>m.by!==MINE&&m.at>myRead()))return;
+  try{await jfetch(msgPath(true),{});thr[MINE==="coach"?"coachRead":"athleteRead"]=Date.now();saveThr();renderChatBadge();if(COACH)loadInbox()}catch(e){}
+}
+const mTime=ts=>new Date(ts).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+const mDayIso=ts=>{const d=new Date(ts);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const mDay=ts=>{const iso=mDayIso(ts);return iso===todayISO()?"Today":iso===addDays(todayISO(),-1)?"Yesterday":`${dow(iso)}, ${mday(iso)}`};
+const mWhen=ts=>{const iso=mDayIso(ts);return iso===todayISO()?mTime(ts):iso>addDays(todayISO(),-7)?dow(iso):mday(iso)};
+const firstName=()=>VIEW?VIEW.name.split(" ")[0]:"";
+const whoName=by=>by===MINE?"You":by==="coach"?"Coach Sam":firstName();
+function renderThread(){
+  const list=[...thr.msgs].sort((a,b)=>a.at-b.at);let last="",html="";
+  const lastMine=[...list].reverse().find(m=>m.kind==="msg"&&m.by===MINE);
+  list.forEach(m=>{const day=mDay(m.at);if(day!==last){html+=`<div class="mday">${esc(day)}</div>`;last=day}
+    if(m.kind==="change"){html+=`<div class="msg system">📅 ${esc(whoName(m.by))} ${esc(m.text)} · ${mTime(m.at)}</div>`;return}
+    html+=`<div class="msg ${m.by===MINE?"out":"in"}">${m.about?`<span class="about">📅 ${esc(m.about.label)}</span>`:""}${esc(m.text)}<small>${mTime(m.at)}</small></div>`;
+    if(m===lastMine&&msgLive()){const r=theirRead();html+=`<div class="seen">${r>=m.at?"Seen "+(mDayIso(r)===todayISO()?mTime(r):mWhen(r)):"Sent"}</div>`}});
+  const empty=VIEW?`No messages with ${esc(firstName())} yet. Questions they ask, and changes either of you make to planned sessions, show up here.`
+    :`Ask Coach Sam anything about your training. To ask about one session, open it and tap “Ask Coach Sam about this”.`;
+  $("thread").innerHTML=(html||(msgLive()&&!thrLoaded?`<div class="mute" style="text-align:center;margin-top:30px">Loading…</div>`:`<div class="mute" style="text-align:center;margin-top:30px">${empty}</div>`))
+    +(VIEW?"":`<div class="mreply">Coach Sam usually replies within a day.</div>`);
+  $("msgHead").classList.toggle("hidden",!!VIEW);
+  $("msgText").placeholder=VIEW?`Reply to ${firstName()}…`:"Message Coach Sam…";
+  $("msgAbout").innerHTML=msgAbout?`<span>📅 About: ${esc(msgAbout.label)}</span><button data-mab="x" aria-label="Remove">✕</button>`:"";
+  $("msgAbout").classList.toggle("hidden",!msgAbout);
+  renderPushBanner();renderChatBadge();
   setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),0);
 }
-$("msgSend").onclick=()=>{const t=$("msgText").value.trim();if(!t)return;
-  msgs.push({id:uid(),from:"athlete",text:t,ts:Date.now()});saveMsgs();$("msgText").value="";openThread()};
+function openThread(){if(!msgLive()){thr.athleteRead=Date.now();saveThr()}
+  renderThread();if(msgLive()){markRead();loadThread()}}
+$("msgAbout").onclick=e=>{if(e.target.closest("[data-mab]")){msgAbout=null;renderThread()}};
+$("msgSend").onclick=async()=>{const t=$("msgText").value.trim();if(!t||sending)return;
+  if(!msgLive()){thr.msgs.push({id:uid(),by:MINE,kind:"msg",text:t,about:msgAbout,at:Date.now()});msgAbout=null;saveThr();$("msgText").value="";renderThread();return}
+  sending=true;$("msgSend").disabled=true;
+  try{const j=await jfetch(msgPath(),{text:t,about:msgAbout});thr.msgs.push(j.msg);thr[MINE==="coach"?"coachRead":"athleteRead"]=j.msg.at;
+    msgAbout=null;saveThr();$("msgText").value="";$("msgText").style.height="auto";renderThread();if(!VIEW)maybeAskPush()}
+  catch(e){toast("Couldn't send. Check your connection and try again.")}
+  finally{sending=false;$("msgSend").disabled=false}};
 $("msgText").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
 $("chatBtn").onclick=()=>showTab("msg");
 $("msgBack").onclick=()=>showTab(prevTab==="msg"?"log":prevTab);
+function askAbout(a){msgAbout=a;closeDetail();showTab("msg");setTimeout(()=>$("msgText").focus(),50)}
+
+/* coach: ☰ → Inbox, one row per athlete, newest first */
+let inbox=null,inboxErr=false,inboxOpen=false;
+const ibxNew=r=>r.unread>0||!!(r.last&&r.last.by==="athlete"&&r.last.at>(r.coachRead||0));
+async function loadInbox(){if(!COACH)return;
+  try{inbox=(await coachFetch("inbox")).inbox;inboxErr=false}catch(e){inboxErr=true}
+  const n=(inbox||[]).filter(ibxNew).length;$("menuBadge").textContent=n;$("menuBadge").classList.toggle("hidden",!n);
+  if(inboxOpen&&!$("cModal").classList.contains("hidden"))renderInbox();
+  if(!$("drawerWrap").classList.contains("hidden"))renderDrawer()}
+const ibxShown=r=>r.unread&&r.lastMsg?r.lastMsg:r.last; // an unanswered question comes before a newer plan change
+function ibxPreview(r){const L=ibxShown(r);if(!L)return "No messages yet";
+  if(L.kind==="change")return `${L.by==="coach"?"You":r.name.split(" ")[0]} ${L.text}`;
+  return (L.by==="coach"?"You: ":"")+(L.about?"📅 "+L.about.label+": ":"")+L.text.split("\n")[0]}
+function renderInbox(){
+  const list=inbox||[];
+  openC(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Inbox</h2><button class="lnk" data-cm="cclose">Close</button></div>
+    <div id="ibxPush"></div>
+    ${inboxErr&&!inbox?`<div class="mute">Couldn't load your inbox. Check your connection.</div>`:!inbox?`<div class="mute">Loading…</div>`
+      :list.length?list.map(r=>`<button class="irow" data-ibx="${esc(r.email)}"><span class="av" style="background:${avCol(r.alias)}">${esc((r.name||"?")[0].toUpperCase())}</span>
+        <span class="f"><b>${esc(r.name)} <span class="mute" style="font-weight:400">${esc(r.alias)}</span>${r.last&&r.last.kind==="change"&&r.last.by==="athlete"&&r.last.at>(r.coachRead||0)?`<span class="ipill">plan change</span>`:""}</b><span class="p">${esc(ibxPreview(r))}</span></span>
+        <span class="r">${r.last?esc(mWhen(ibxShown(r).at)):""}<br>${ibxNew(r)?`<span class="udot"></span>`:""}</span></button>`).join("")
+      :`<div class="mute">No athletes have signed in and agreed yet.</div>`}
+    <div class="mute" style="margin-top:10px;font-size:13px">Questions from athletes and changes they make to planned sessions. Tap one to open their Messages.</div>`);
+  inboxOpen=true;renderPushBanner();
+}
+function openInbox(){closeDrawer();renderInbox();loadInbox()}
+document.addEventListener("click",e=>{const r=e.target.closest("[data-ibx]");if(!r)return;const x=(inbox||[]).find(a=>a.email===r.dataset.ibx);if(!x)return;
+  closeC();inboxOpen=false;if(VIEW&&VIEW.email===x.email){showTab("msg");return}
+  const a=(athletes||[]).find(y=>y.email===x.email);openView(a||{email:x.email,name:x.name,alias:x.alias,programs:x.programs||[]},"msg")});
+
+/* notifications on this phone (Web Push; sw.js shows them) */
+const PUSH_ASK="tlc_pushask_v1";
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol!=="file:";
+const pushRole=()=>!DEMO&&!PUBLIC_DEMO&&(COACH||(REAL_ATHLETE&&!!ME&&!!ME.agreed));
+let pushSubOn=false,pushPrefs=null;
+async function currentSub(){if(!pushOK())return null;try{const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch(e){return null}}
+const b64uBytes=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushOn(){
+  if(!pushOK())return false;
+  let perm;try{perm=await Notification.requestPermission()}catch(e){perm="denied"}
+  if(perm!=="granted"){toast("Notifications are blocked. Allow them for this app in your phone's settings.");renderNotif();return false}
+  try{const reg=await navigator.serviceWorker.ready;const {key}=await jfetch("api/push/key");
+    let sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")!==key){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(key)});
+    await jfetch("api/push/sub",{sub:sub.toJSON()});pushSubOn=true;toast("Notifications on");return true}
+  catch(e){toast("Couldn't turn on notifications. Try again.");return false}
+  finally{renderNotif();renderPushBanner()}
+}
+async function pushOff(){const sub=await currentSub();
+  try{if(sub){await jfetch("api/push/unsub",{endpoint:sub.endpoint});await sub.unsubscribe()}pushSubOn=false;toast("Notifications off")}
+  catch(e){toast("Couldn't turn off notifications. Try again.")}
+  renderNotif();renderPushBanner()}
+async function pushRefresh(){ // on open: is this phone subscribed? (and make sure the server still has it)
+  if(!pushRole())return;
+  const sub=await currentSub();pushSubOn=!!sub&&Notification.permission==="granted";
+  if(pushSubOn)jfetch("api/push/sub",{sub:sub.toJSON()}).catch(()=>{});
+  if(COACH)try{pushPrefs=(await jfetch("api/push/key")).prefs}catch(e){}
+  renderNotif();renderPushBanner()}
+function pushAsked(){try{return localStorage.getItem(PUSH_ASK)==="1"}catch(e){return true}}
+function pushBannerHTML(){
+  if(!pushRole()||pushSubOn||pushAsked())return "";
+  const q=COACH?"Get a notification when an athlete messages you?":"Get a notification when Coach Sam replies?";
+  if(!pushOK())return isIOS?`<div class="mpush">${q}<br><span class="mute">On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then open it from there.</span><div class="row"><button class="btn sm" data-push="later">OK</button></div></div>`:"";
+  if(Notification.permission==="denied")return "";
+  return `<div class="mpush">${q}<div class="row"><button class="btn sm pri" data-push="on">Turn on</button><button class="btn sm" data-push="later">Not now</button></div>
+    <div class="mute" style="font-size:12.5px;margin-top:6px">You can change this any time in Settings → Notifications.</div></div>`}
+function renderPushBanner(){const h=pushBannerHTML();if($("msgPush"))$("msgPush").innerHTML=VIEW?"":h;if($("ibxPush"))$("ibxPush").innerHTML=h}
+function maybeAskPush(){renderPushBanner()}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-push]");if(!b)return;const a=b.dataset.push;
+  if(a==="later"||a==="on")try{localStorage.setItem(PUSH_ASK,"1")}catch(err){}
+  if(a==="on")await pushOn();renderPushBanner()});
+function renderNotif(){
+  const show=pushRole()&&!VIEW;$("notifCard").classList.toggle("hidden",!show);if(!show)return;
+  const T=(id,on,label,sub)=>`<div class="srow"><span>${label}${sub?`<br><span class="mute" style="font-size:12px">${sub}</span>`:""}</span><label class="sw"><input type="checkbox" id="${id}"${on?" checked":""}><i></i></label></div>`;
+  let h;
+  if(!pushOK())h=`<div class="mute">${isIOS?"On iPhone, notifications work once the app is on your Home Screen: Share → Add to Home Screen, then open it from there.":"This browser can't show notifications."}</div>`;
+  else if(Notification.permission==="denied")h=`<div class="mute">Notifications are blocked for this app. Allow them in your phone's settings, then come back here.</div>`;
+  else if(!COACH)h=T("nOn",pushSubOn,"Notify me when Coach Sam replies","On this phone.");
+  else h=T("nOn",pushSubOn,"Notifications on this phone")+(pushSubOn&&pushPrefs?T("nMsg",pushPrefs.msg,"New messages","Who and the first line, as soon as they send it.")+T("nChg",pushPrefs.chg,"Athletes' plan changes","Grouped: at most one an hour per athlete."):"");
+  $("notifBody").innerHTML=h;setSum("notifCard",pushSubOn?"On":"Off");
+}
+$("notifBody").addEventListener("change",async e=>{const id=e.target.id;
+  if(id==="nOn"){e.target.disabled=true;if(e.target.checked)await pushOn();else await pushOff();return}
+  if(id==="nMsg"||id==="nChg"){const next=Object.assign({},pushPrefs,{[id==="nMsg"?"msg":"chg"]:e.target.checked});
+    try{pushPrefs=(await jfetch("api/push/prefs",next)).prefs;toast("Saved")}catch(err){toast("Couldn't save. Try again.")}renderNotif()}});
+
+/* keep messages and the inbox fresh while the app is open */
+function msgPoll(){if(document.visibilityState!=="visible")return;if(COACH)loadInbox();if(msgLive()&&(!VIEW||curTab==="msg"))loadThread()}
+setInterval(msgPoll,45000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")msgPoll()});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h==="inbox"&&COACH)openInbox();else if(h==="msg"&&msgLive())showTab("msg")});
 
 /* ---------- demo mode: enter / exit ---------- */
 $("demoEnter").onclick=()=>{
   try{
     ["tlc_entries_v1","tlc_plans_v1","tlc_ctx_v1","tlc_settings_v1","tlc_fill_v1","tlc_planview_v1","tlc_tools_v1"].forEach(k=>{
       const v=localStorage.getItem(k);const dk=k.replace(/^tlc_/,"tlc_demo_");if(v==null)localStorage.removeItem(dk);else localStorage.setItem(dk,v)});
-    const th=sampleThread();localStorage.setItem("tlc_demo_msgs_v1",JSON.stringify(th));
-    localStorage.setItem("tlc_demo_msgsread_v1",String(th[th.length-1].ts-1)); // only the newest coach message is unread
+    const th=sampleThread();localStorage.setItem("tlc_demo_msgs_v1",JSON.stringify({msgs:th,coachRead:0,athleteRead:th[th.length-1].at-1})); // only the newest coach message is unread
     localStorage.setItem("tlc_demo_v1","1");
   }catch(e){toast("Couldn't start demo");return}
   location.replace(location.pathname+"#log");location.reload();
@@ -2654,6 +2818,9 @@ async function startUp(){
   if(!ok)return;
   $("gate").classList.add("hidden");document.body.style.overflow="";
   runSync();
+  if(msgLive())loadThread();
+  if(COACH){loadInbox();if(location.hash==="#inbox")openInbox()}
+  pushRefresh();
 }
 function showRefused(email){
   showGate(`<div class="lock">🔒</div><div style="text-align:center;padding:0 10px">
@@ -2702,7 +2869,9 @@ function openDrawer(){$("drawerWrap").classList.remove("hidden");renderDrawer();
 function closeDrawer(){$("drawerWrap").classList.add("hidden")}
 function renderDrawer(){
   const list=athletes||[];
+  const nNew=(inbox||[]).filter(ibxNew).length;
   $("drawer").innerHTML=`<div class="row" style="justify-content:space-between;padding:0 6px"><b style="font-size:17px">Coach menu</b><button class="lnk" data-cm="close">Close</button></div>
+    <button class="dr" data-cm="inbox"><span class="av plus" style="font-size:16px">✉</span><span class="f"><b>Inbox${nNew?` <span class="dtag">${nNew} new</span>`:""}</b><span>Questions and plan changes</span></span></button>
     <div class="dh">You</div>
     <button class="dr${VIEW?"":" on"}" data-cm="${VIEW?"me":"close"}"><span class="av" style="background:var(--accent)">S</span><span class="f"><b>Me</b><span>Your own training</span></span></button>
     <div class="dh">Athletes${athletes?` (${list.length})`:""}</div>
@@ -2715,7 +2884,7 @@ function renderDrawer(){
     <div class="mute" style="padding:12px 8px 0">Tap an athlete to open their training. Someone who hasn't agreed yet shows their invite.</div>`;
 }
 function openC(html){$("cBody").innerHTML=html;$("cModal").classList.remove("hidden");$("cBody").scrollTop=0}
-function closeC(){$("cModal").classList.add("hidden")}
+function closeC(){$("cModal").classList.add("hidden");inboxOpen=false}
 function nextAlias(){let n=0;(athletes||[]).forEach(a=>{const m=/^A-(\d+)$/i.exec(a.alias);if(m)n=Math.max(n,+m[1])});return "A-"+String(n+1).padStart(2,"0")}
 let addProgs=["ss"];
 function addForm(v,err){v=v||{};
@@ -2793,10 +2962,10 @@ function needsMonth(a){ // runner whose saved running months end within a week (
   if(!a.agreed||!(a.programs||[]).includes("run"))return false;
   const soon=new Date();soon.setDate(soon.getDate()+7);
   return !a.planEnd||a.planEnd<soon.toISOString().slice(0,10)}
-function openView(a){
+function openView(a,tab){
   if(VIEW&&VIEW.email!==a.email)clearViewData();
   try{localStorage.setItem(LSVIEW,JSON.stringify({email:a.email,name:a.name,alias:a.alias,programs:a.programs}))}catch(e){toast("Couldn't open. Try again.");return}
-  location.replace(location.pathname+"#plan");location.reload()}
+  location.replace(location.pathname+"#"+(tab||"plan"));location.reload()}
 function leaveView(why){
   clearViewData();try{localStorage.removeItem(LSVIEW)}catch(e){}
   if(why)try{sessionStorage.setItem("tlc_toast",why)}catch(e){}
@@ -2845,6 +3014,7 @@ document.addEventListener("click",e=>{
   else if(a==="add"){closeDrawer();addProgs=["ss"];addForm()}
   else if(a==="addmore"){addProgs=["ss"];addForm()}
   else if(a==="check"){closeDrawer();setupCheck()}
+  else if(a==="inbox")openInbox();
   else if(a==="cclose")closeC();
   else if(a==="remove")removeAthlete(t);
   else if(a==="copy"){const txt=$("invTxt").textContent;
@@ -2857,17 +3027,17 @@ function applyRole(){
   $("pubBar").classList.toggle("hidden",!PUBLIC_DEMO||DEMO);
   $("demoBar").classList.toggle("hidden",!DEMO);
   $("demoEnter").classList.toggle("hidden",DEMO||REAL_ATHLETE);
-  $("chatBtn").classList.toggle("hidden",!DEMO); // messages with the coach: demo only until stage B step 3
+  $("chatBtn").classList.toggle("hidden",!(DEMO||(REAL_ATHLETE&&ME&&ME.agreed))); // messages with the coach
   $("menuBtn").classList.toggle("hidden",!COACH);
   if(VIEW){$("viewBar").classList.remove("hidden");$("viewBar").style.setProperty("--vc",avCol(VIEW.alias));$("viewName").textContent=`${VIEW.name} · ${VIEW.alias}`;
     $("hdrSub").textContent="Coach view";$("gear").classList.add("hidden");
-    document.querySelector('.tab[data-t="log"]').classList.add("hidden");document.querySelector('.tab[data-t="notes"]').classList.remove("hidden");viewPrograms()}
+    document.querySelector('.tab[data-t="log"]').classList.add("hidden");document.querySelector('.tab[data-t="notes"]').classList.remove("hidden");document.querySelector('.tab[data-t="msg"]').classList.remove("hidden");viewPrograms()}
   if(REAL_ATHLETE&&ME&&ME.agreed)$("privAgree").textContent=`You agreed on ${new Date(ME.agreed).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})} that Coach Sam may review your training, goals and notes with an AI assistant, under your alias (${ME.alias}). To withdraw, talk to Coach Sam.`;
   document.querySelector('.tab[data-t="plan"]').textContent=ATHLETE?"Schedule":"Training";$("trTitle").textContent=ATHLETE?"Schedule":"Training";
   ["fillCard"].forEach(id=>$(id).classList.toggle("hidden",ATHLETE));
   ["gapCard","bkCard"].forEach(id=>$(id).classList.toggle("hidden",ATHLETE));
   $("privCard").classList.toggle("hidden",!ATHLETE);
-  if(DEMO)renderChatBadge();
+  renderChatBadge();renderNotif();
   if(PUBLIC_DEMO){$("demoEnter").textContent="▶ Athlete view";$("bkCard").classList.add("hidden")}
 }
 $("gear").onclick=()=>showTab(curTab==="set"?prevTab:"set");
@@ -2878,8 +3048,8 @@ $("date").value=todayISO();setKind("lift");renderFeel();
 applyRole();lsLoad();$("ctx").value=ctxText;renderAll();renderBackupNote();
 logStage("closed");
 {const h=location.hash.slice(1)==="hist"?"plan":location.hash.slice(1);
-  if(VIEW)showTab(["plan","prog","notes"].includes(h)?h:"plan");
-  else if(["plan","prog","set"].concat(DEMO?["msg"]:[]).includes(h))showTab(h)}
+  if(VIEW)showTab(["plan","prog","notes","msg"].includes(h)?h:"plan");
+  else if(["plan","prog","set"].concat(DEMO||REAL_ATHLETE?["msg"]:[]).includes(h))showTab(h)}
 startUp();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
