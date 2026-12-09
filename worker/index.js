@@ -126,6 +126,9 @@ async function syncFor(req, env, user, coachWrites, ctx, origin) {
   const people = await env.DB.prepare(`SELECT email FROM people WHERE email = ?1`).bind(user).first();
   const planIds = people ? changes.filter(c => c && c.kind === "plan" && typeof c.id === "string" && ID_RE.test(c.id)).map(c => c.id) : [];
   const before = new Map();
+  // Onboarding answers (meta "onboard"): finishing them, or changing them afterwards, goes in the conversation.
+  const obChange = people && !coachWrites ? changes.find(c => c && c.kind === "meta" && c.id === "onboard") : null;
+  const obBefore = obChange ? await env.DB.prepare(`SELECT data, updated, deleted FROM records WHERE user = ?1 AND kind = 'meta' AND id = 'onboard'`).bind(user).first() : null;
   for (let i = 0; i < planIds.length; i += 90) {
     const ids = planIds.slice(i, i + 90);
     const { results } = await env.DB.prepare(`SELECT id, data, updated, deleted FROM records WHERE user = ?1 AND kind = 'plan' AND id IN (${ids.map((_, j) => "?" + (j + 2)).join(",")})`)
@@ -154,6 +157,11 @@ async function syncFor(req, env, user, coachWrites, ctx, origin) {
   }
   if (stmts.length) await env.DB.batch(stmts);
   if (tracked.length) await M.recordPlanChanges(env, user, coachWrites ? "coach" : "athlete", M.planChangeLines(tracked), ctx, origin);
+  if (obChange && !obChange.deleted && Number(obChange.updated) > (obBefore ? obBefore.updated : 0)) {
+    const old = obBefore && !obBefore.deleted ? safeParse(obBefore.data) : null, now = obChange.data;
+    if (now && now.done && !(old && old.done)) await M.onboardEvent(env, user, "finished", now, ctx, origin);
+    else if (now && now.done && old && old.done && JSON.stringify(old.a) !== JSON.stringify(now.a)) await M.onboardEvent(env, user, "updated", now, ctx, origin);
+  }
 
   // Send back everything that changed since the device last synced (5 s overlap so nothing
   // written at the same moment by another device is missed; re-sending a row is harmless).
@@ -220,7 +228,16 @@ async function coachApi(req, env, url, coachEmail, ctx) {
       try { const st = JSON.parse(b.data).start;
         if (/^\d{4}-\d\d-\d\d$/.test(st)) { const end = addDaysIso(st, 27); if (!ends[b.user] || end > ends[b.user]) ends[b.user] = end; } } catch {}
     }
-    return json({ athletes: results.map(r => ({ ...r, programs: parsePrograms(r.programs), planEnd: ends[r.email] || null })) });
+    // Onboarding progress, and whether anything is planned yet (for "Setting up" / "Ready for first plan").
+    const obs = {}, planned = new Set();
+    const ob = await db.prepare(`SELECT r.user, r.data FROM records r JOIN people p ON p.email = r.user
+      WHERE p.removed = 0 AND r.kind = 'meta' AND r.id = 'onboard' AND r.deleted = 0`).all();
+    for (const o of ob.results) { const d = safeParse(o.data); if (d) obs[o.user] = { done: d.done || null, step: Number(d.step) || 0, total: Number(d.total) || 0 }; }
+    const pl = await db.prepare(`SELECT DISTINCT r.user FROM records r JOIN people p ON p.email = r.user
+      WHERE p.removed = 0 AND r.kind = 'plan' AND r.deleted = 0`).all();
+    for (const x of pl.results) planned.add(x.user);
+    return json({ athletes: results.map(r => ({ ...r, programs: parsePrograms(r.programs), planEnd: ends[r.email] || null,
+      onboard: obs[r.email] || null, planned: planned.has(r.email) })) });
   }
 
   if (url.pathname === "/api/coach/athletes" && req.method === "POST") {

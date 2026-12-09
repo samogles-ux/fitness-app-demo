@@ -455,6 +455,24 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 .gate{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto;
   padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .gate .in{max-width:520px;margin:0 auto}
+/* onboarding (docs/app/onboarding.md) */
+.obban{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:11px 12px;margin:2px 0 10px;font:inherit}
+.obban .f{flex:1;min-width:0}.obban b{display:block;font-size:15px}.obban .s{font-size:12.5px;opacity:.92}
+.obban .go{background:#fff;color:var(--accent);border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;flex:none}
+.obban .pb{height:6px;border-radius:99px;background:rgba(255,255,255,.3);margin-top:6px;overflow:hidden}.obban .pb i{display:block;height:100%;background:#fff}
+#ob .in{display:flex;flex-direction:column;min-height:100%}
+.obtop{display:flex;align-items:center;gap:10px;margin:0 0 4px}.obtop .bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.obtop .bar i{display:block;height:100%;background:var(--accent)}
+.obq{font-size:23px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:14px 0 4px}
+#ob label.ol{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+#ob .chipset button{padding:8px 12px;font-size:14px;font-weight:600}
+.obunit{display:flex;gap:8px;align-items:center}.obunit input{width:110px}
+.obbig{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;margin-bottom:8px;font:inherit}
+.obbig.on{border-color:var(--accent);background:var(--accent-soft)}.obbig .e{font-size:22px}.obbig b{display:block}.obbig span span{font-size:12.5px;color:var(--mute)}
+.oblifts{display:grid;grid-template-columns:minmax(0,1fr) 70px 62px;gap:6px}
+.obfoot{margin-top:auto;padding-top:16px;display:flex;gap:8px}.obfoot .btn{padding:12px 16px;font-size:15px}.obfoot .btn.pri{flex:1}
+.obqb.new{animation:obin .25s ease-out}@keyframes obin{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){.obqb.new{animation:none}}
+.obrv{display:flex;gap:10px;border-top:1px solid var(--line);padding:9px 0;font-size:14px}.obrv:first-child{border-top:0}.obrv b{width:96px;flex:none}.obrv span{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.obflag{background:var(--accent-soft);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:4px 0 8px;white-space:pre-wrap}
 .agree{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px;cursor:pointer}
 .agree input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
 .lock{font-size:46px;text-align:center;margin:40px 0 4px}
@@ -471,6 +489,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
     <button class="gear" id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
   <div id="storeNote" class="banner hidden"></div>
   <div id="viewBar" class="athbar hidden"><b id="viewName"></b><button id="viewBack">Back to me</button></div>
+  <button id="obBan" class="obban hidden"></button>
 
   <div class="tabs">
     <button class="tab on" data-t="log">Log</button>
@@ -608,6 +627,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 
   <!-- NOTES (coach view of an athlete) -->
   <section id="v-notes" class="hidden">
+    <div class="card"><h2>Onboarding answers</h2><div id="nOb"></div></div>
     <div class="card"><h2>Their profile</h2><div class="prof" id="nProf"></div><div class="mute" style="margin-top:6px" id="nProfBy"></div></div>
     <div class="card"><h2>Programs</h2><div class="chipset" id="nProgs"></div><div class="hint" id="nProgHint"></div>
       <div class="mute" style="margin-top:8px" id="nWho"></div>
@@ -643,9 +663,10 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
       <h2>Athlete profile</h2>
       <div class="srow" style="border-top:0"><span>Bodyweight<br><span class="mute" id="bwOn" style="font-size:12px"></span></span><span class="row" style="gap:6px;flex-wrap:nowrap"><input id="bwIn" type="number" inputmode="decimal" step="0.5" style="width:90px;text-align:right"> lb</span></div>
       <div class="mute" style="margin:2px 0 10px">Used for program phases (e.g. chin-ups start when your deadlift passes bodyweight). Update it any time.</div>
-      <div class="mute" style="margin:0 0 8px">Background, goals in priority order, and how you like advice. The coach uses this.</div>
+      <div id="ctxBox"><div class="mute" style="margin:0 0 8px">Background, goals in priority order, and how you like advice. The coach uses this.</div>
       <textarea id="ctx" style="min-height:130px"></textarea>
-      <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn sm" id="saveCtx">Save profile</button></div>
+      <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn sm" id="saveCtx">Save profile</button></div></div>
+      <div id="obProf" class="hidden"></div>
     </div>
     <div class="card" id="eqCard">
       <h2>Equipment &amp; rest</h2>
@@ -704,6 +725,7 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 <div class="modal hidden" id="cModal"><div class="sheet" id="cBody" role="dialog" aria-modal="true"></div></div>
 <div class="hidden" id="drawerWrap"><div class="drscrim" data-cm="close"></div><div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Coach menu"></div></div>
 <div class="gate hidden" id="gate"><div class="in" id="gateIn"></div></div>
+<div class="gate hidden" id="ob" role="dialog" aria-modal="true" aria-label="Setting up"><div class="in" id="obIn"></div></div>
 <div class="modal hidden" id="qModal"><div class="sheet" id="qBody" role="dialog" aria-modal="true" aria-label="Log a session"></div></div>
 <div class="modal hidden" id="pModal">
   <div class="sheet">
@@ -806,7 +828,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.12.09.4";
+const APP_VERSION="2026.12.10.1";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -2368,7 +2390,7 @@ openSetCard(openCard===hd.dataset.acc?null:hd.dataset.acc)});
 function openSetCard(id){accInit();openCard=id;document.querySelectorAll("#v-set>.card.acc").forEach(c=>c.classList.toggle("open",c.id===id))}
 function setSum(id,html){accInit();const e=$("sum-"+id);if(e)e.innerHTML=html}
 function renderSettings(){
-  accInit();
+  accInit();renderObProfile();
   const on=["ss","run"].filter(k=>sett.programs[k]).map(k=>k==="ss"?"Strength":"Running");
   setSum("progCard",on.length?on.join(" · "):"None on");
   setSum("gapCard",sett.restartPct.map(p=>(p<0?"−":"+")+Math.abs(p)).join(" / ")+"%");
@@ -2506,7 +2528,7 @@ function currentData(kind,id){
   if(kind==="entry")return entries.find(x=>x.id===id)||null;
   if(kind==="plan")return plans.find(x=>x.id===id)||null;
   if(id==="ctx")return ctxText;if(id==="settings")return sett;
-  if(id.startsWith("block:"))return blocks.find(b=>"block:"+b.id===id)||null;return null;
+  if(id.startsWith("block:"))return blocks.find(b=>"block:"+b.id===id)||null;if(id==="onboard")return ob;return null;
 }
 async function postSync(body){
   let r;
@@ -2520,20 +2542,22 @@ async function postSync(body){
   return r.json();
 }
 function applyRows(rows){
-  let ch=false,ctxCh=false,setCh=false,blkCh=false;
+  let ch=false,ctxCh=false,setCh=false,blkCh=false,obCh=false;
   const eMap=new Map(entries.map(x=>[x.id,x])),pMap=new Map(plans.map(x=>[x.id,x]));
   rows.forEach(r=>{const d=sync.dirty[r.kind+":"+r.id];if(d&&d.u>r.updated)return; // a newer change here is still waiting to go up
     if(r.kind==="entry"||r.kind==="plan"){const m=r.kind==="entry"?eMap:pMap;
       if(r.deleted||!r.data)m.delete(r.id);else m.set(r.id,r.data);ch=true}
     else if(r.id==="ctx"&&typeof r.data==="string"&&r.data!==ctxText){ctxText=r.data;ctxCh=true}
     else if(r.id==="settings"&&r.data&&typeof r.data==="object"){sett=mergeSettings(r.data);setCh=true}
+    else if(r.id==="onboard"&&r.data&&typeof r.data==="object"){const n=obClean(r.data);if(JSON.stringify(n)!==JSON.stringify(ob)){ob=n;obWrite();obCh=true}}
     else if(r.id.startsWith("block:")){const bid=r.id.slice(6);blocks=blocks.filter(b=>b.id!==bid);if(!r.deleted&&r.data)blocks.push(r.data);blkCh=true}});
   if(blkCh)writeBlocks();
   if(ch){entries=[...eMap.values()];plans=[...pMap.values()]}
   if(ch||ctxCh)lsSave();
   if(setCh){if(REAL_ATHLETE)coachPrograms(false);if(VIEW)viewPrograms();writeSettings()}
   if(ctxCh&&document.activeElement!==$("ctx"))$("ctx").value=ctxText;
-  return ch||ctxCh||setCh||blkCh;
+  if(obCh){renderObBanner();if(VIEW&&curTab==="notes")renderNotes()} // an open onboarding screen isn't redrawn under the athlete
+  return ch||ctxCh||setCh||blkCh||obCh;
 }
 async function runSync(){
   if(PUBLIC_DEMO&&!DEMO){syncState="public";renderSync();return}
@@ -2650,6 +2674,7 @@ function renderThread(){
   const shown=[];list.forEach(m=>{const L=m.kind==="change"?(m.about&&Array.isArray(m.about.lines)?m.about.lines:[m.text]):null,p=shown[shown.length-1];
     if(L&&p&&p.kind==="change"&&p.by===m.by&&m.at-p.at<30*6e4){p.lines=p.lines.concat(L);p.at=m.at}else shown.push(L?Object.assign({},m,{lines:L}):m)});
   shown.forEach(m=>{const day=mDay(m.at);if(day!==last){html+=`<div class="mday">${esc(day)}</div>`;last=day}
+    if(m.kind==="event"){html+=`<div class="msg system">✅ ${esc(whoName(m.by))} ${esc(m.text)} · ${mTime(m.at)}</div>`;return}
     if(m.kind==="change"){const head=`📅 ${esc(whoName(m.by))} ${esc(chgSummary(m.lines))} · ${mTime(m.at)}`;
       html+=m.lines.length>1?`<details class="msg system chg"><summary>${head} ›</summary>${m.lines.map(l=>`<div>${esc(l)}</div>`).join("")}</details>`:`<div class="msg system">${head}</div>`;return}
     html+=`<div class="msg ${m.by===MINE?"out":"in"}">${m.about?`<span class="about">📅 ${esc(m.about.label)}</span>`:""}${esc(m.text)}<small>${mTime(m.at)}</small></div>`;
@@ -2690,7 +2715,7 @@ async function loadInbox(){if(!COACH)return;
   if(!$("drawerWrap").classList.contains("hidden"))renderDrawer()}
 const ibxShown=r=>r.unread&&r.lastMsg?r.lastMsg:r.last; // an unanswered question comes before a newer plan change
 function ibxPreview(r){const L=ibxShown(r);if(!L)return "No messages yet";
-  if(L.kind==="change")return `${L.by==="coach"?"You":r.name.split(" ")[0]} ${L.text}`;
+  if(L.kind==="change"||L.kind==="event")return `${L.by==="coach"?"You":r.name.split(" ")[0]} ${L.text}`;
   return (L.by==="coach"?"You: ":"")+(L.about?"📅 "+L.about.label+": ":"")+L.text.split("\n")[0]}
 function renderInbox(){
   const list=inbox||[];
@@ -2773,6 +2798,147 @@ setInterval(msgPoll,45000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")msgPoll()});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h==="inbox"&&COACH)openInbox();else if(h==="msg"&&msgLive())showTab("msg")});
 
+/* ---------- new-athlete onboarding (stage B step 3b; docs/app/onboarding.md) ----------
+   Guided questions after the privacy agreement, so Coach Sam can plan the first weeks. Answers save as they go
+   (synced record meta "onboard" = {v, a: answers, step, total, done}); a banner stays until they're sent. */
+const LSO=KEY("tlc_onboard_v1");
+const obClean=o=>{o=o&&typeof o==="object"?o:{};return {v:1,a:o.a&&typeof o.a==="object"?o.a:{},step:+o.step||0,total:+o.total||0,done:o.done||null}};
+let ob=(()=>{try{return obClean(JSON.parse(localStorage.getItem(LSO)||"null"))}catch(e){return obClean(null)}})();
+let obScr="you",obEdit=false,obTimer=null;
+function obWrite(){try{localStorage.setItem(LSO,JSON.stringify(ob))}catch(e){}}
+function obSave(){ob.total=obFlow().length;obWrite();clearTimeout(obTimer);obTimer=setTimeout(()=>{obTimer=null;markDirty("meta","onboard")},600)}
+const obNeeded=()=>REAL_ATHLETE&&!!ME&&!!ME.agreed&&!ob.done;
+const OA=()=>ob.a;
+const OB_FLOW=["you","training","running","strength","strength2","week","style","review"];
+const obFlow=()=>OB_FLOW.filter(k=>(!k.startsWith("strength")||OA().str)&&(k!=="running"||OA().run));
+const RUN_GOALS=GOAL_ORDER.map(k=>[k,GOALS[k].name]);
+const STR_REGULAR=["Regularly, under a year","1–3 years","3+ years"];
+function renderObBanner(){
+  const show=obNeeded()&&!!sync.started&&!VIEW;$("obBan").classList.toggle("hidden",!show);if(!show)return;
+  const tot=obFlow().length,done=Math.min(ob.step,tot);
+  $("obBan").innerHTML=`<span class="f"><b>${done?"Finish setting up":"Set up your training"}</b><span class="s">So Coach Sam can plan your first weeks${done?` · ${done} of ${tot} done`:" · about 5 minutes"}</span><span class="pb" style="display:block"><i style="width:${Math.round(done/tot*100)}%"></i></span></span><span class="go">${done?"Continue":"Start"}</span>`;
+}
+$("obBan").onclick=()=>openOb();
+function openOb(at){obEdit=!!ob.done;const f=obFlow();obScr=at||(ob.done?"review":f[Math.min(ob.step,f.length-1)]||"you");
+  $("ob").classList.remove("hidden");document.body.style.overflow="hidden";renderOb()}
+function closeOb(){$("ob").classList.add("hidden");document.body.style.overflow="";if(obTimer){clearTimeout(obTimer);obTimer=null;markDirty("meta","onboard")}renderObBanner();renderSettings()}
+// chips bound to an answer (multi = several allowed); values may be numbers (days)
+const obHas=(k,v)=>[].concat(OA()[k]??[]).map(String).includes(String(v));
+const obC=(k,opts,multi)=>`<div class="chipset">${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<button type="button" class="${obHas(k,v)?"on":""}" data-oc="${esc(k)}" data-ov="${esc(String(v))}" data-om="${multi?1:0}">${esc(l)}</button>`}).join("")}</div>`;
+const obIn=(k,ph,w,mode)=>`<input data-of="${k}" value="${esc(OA()[k]??"")}" placeholder="${esc(ph||"")}"${w?` style="width:${w}px"`:""}${mode?` inputmode="${mode}"`:""} maxlength="120">`;
+const obTa=(k,ph)=>`<textarea data-of="${k}" placeholder="${esc(ph||"")}" maxlength="1500">${esc(OA()[k]??"")}</textarea>`;
+const obDone=(k,label)=>OA()[k]?"":`<div class="chipset"><button type="button" data-oc="${k}" data-ov="1" data-om="0">${label}</button></div>`;
+// a run of questions; a question shows once the one before it is answered (all show when editing later)
+function obQs(list){let html="",open=true;list.filter(Boolean).forEach(([k,lab,body])=>{if(!open)return;
+  html+=`<div class="obqb"><label class="ol">${lab}</label>${body}</div>`;if(k&&OA()[k]==null&&!obEdit)open=false});return html}
+const DAYS7=DSH.map((d,i)=>[i,d]);
+const obSCR={
+you:()=>`<div class="obq">A bit about you</div><div class="mute">So Coach Sam can pitch your training right.</div>
+  <label class="ol">Age</label><div class="obunit">${obIn("age","",90,"numeric")}<span class="mute">years</span></div>
+  <label class="ol">Bodyweight</label><div class="obunit">${obIn("bw","",90,"decimal")}<span class="mute">lb</span></div>
+  <label class="ol">Height <span class="mute">(optional)</span></label><div class="obunit">${obIn("height","e.g. 5′ 9″",110)}</div>
+  <label class="ol">Past injuries, pain or anything that limits you</label>${obTa("injuries","e.g. knee gets tight after long runs; old shoulder strain, fine now. Write “none” if nothing.")}`,
+training:()=>`<div class="obq">What kind of training do you want to do?</div><div class="mute">Pick one or both.</div>
+  <div style="margin-top:12px"><button type="button" class="obbig${OA().run?" on":""}" data-otr="run"><span class="e">🏃</span><span><b>Running</b><span>From first runs to a marathon</span></span></button>
+  <button type="button" class="obbig${OA().str?" on":""}" data-otr="str"><span class="e">💪</span><span><b>Strength</b><span>Gym, home or bodyweight</span></span></button></div>
+  <label class="ol">What do you want from training?</label>${obTa("want","e.g. run my first half marathon and get stronger without getting hurt")}
+  <label class="ol">A date to aim for <span class="mute">(optional)</span></label>${obIn("date","e.g. Apr 12 · city half marathon")}`,
+running:()=>`<div class="obq">Your running</div>
+  <label class="ol">Goal</label>${obC("rgoal",RUN_GOALS)}
+  <label class="ol">Miles a week lately</label><div class="obunit">${OA().zero?`<span class="mute">Starting from zero</span>`:obIn("miles","",90,"decimal")+`<span class="mute">mi</span>`}</div>${obC("zero",[[1,"I'm starting from zero"]],1)}
+  ${OA().zero?"":`<label class="ol">Longest run in the last month</label><div class="obunit">${obIn("longest","",90,"decimal")}<span class="mute">mi</span></div>`}`,
+strength:()=>{const a=OA();return `<div class="obq">Your strength training</div>`+obQs([
+  ["exp","Experience",obC("exp",["Never","On and off",...STR_REGULAR])],
+  a.exp&&a.exp!=="Never"&&["","What do you do now? <span class=\"mute\">(optional)</span>",obIn("now","e.g. bootcamp class twice a week")],
+  ["where","Where will you train?",obC("where",["Commercial gym","Home gym","No equipment"])],
+  a.where==="Home gym"&&["equipOk","What you have at home",obC("equip",["Dumbbells","Barbell and rack","Kettlebells","Bands","Pull-up bar","Bench"],1)
+    +(obHas("equip","Dumbbells")?`<div class="obunit" style="margin:2px 0 6px"><span class="mute">Heaviest dumbbell</span>${obIn("dbmax","",70,"decimal")}<span class="mute">lb</span></div>`:"")+obDone("equipOk","Done ›")],
+  ["likesOk","What do you enjoy? <span class=\"mute\">(pick any)</span>",obC("likes",["Barbell","Dumbbells","Machines","Kettlebells","Bodyweight","HIIT / circuits","Classes"],1)+obDone("likesOk","Done ›")],
+  ["sgoal","Main strength goal",obC("sgoal",["Get stronger","Build muscle","Lose fat","Support my running","Health and longevity","A specific goal"])]])},
+strength2:()=>{const a=OA(),L=Array.isArray(a.lifts)?a.lifts:[];return `<div class="obq">Where you are now</div><div class="mute">Best guess is fine.</div>`+obQs([
+  ["pu","Push-ups in a row",obC("pu",["0","1–5","6–15","16–30","30+"])],
+  ["cu","Chin-ups in a row",obC("cu",["0","1–3","4–7","8+"])],
+  ["dp","Dips in a row",obC("dp",["0","1–5","6–15","16+","Can't do them where I train"])],
+  STR_REGULAR.includes(a.exp)&&["","Lifts you know <span class=\"mute\">(optional)</span>",`<div class="oblifts">${[0,1,2].map(i=>`<input data-olift="${i}:n" value="${esc((L[i]||{}).n||"")}" placeholder="Exercise" maxlength="40"><input data-olift="${i}:w" value="${esc((L[i]||{}).w||"")}" placeholder="lb" inputmode="decimal" maxlength="6"><input data-olift="${i}:r" value="${esc((L[i]||{}).r||"")}" placeholder="reps" inputmode="numeric" maxlength="4">`).join("")}</div>`],
+  ["","Anything else about your lifting, or anything you'd rather avoid?",obTa("smore","e.g. shoulder gets cranky with overhead pressing; not a fan of burpees")]])},
+week:()=>{const a=OA(),days=DAYS7.filter(([i])=>obHas("days",i)),rd=DAYS7.filter(([i])=>obHas("rdays",i)),g=GOALS[a.rgoal];
+  return `<div class="obq">Your week</div>`+obQs([
+  ["daysOk","Days you can train",obC("days",DAYS7,1)+(days.length?obDone("daysOk","Done ›"):"")],
+  a.daysOk&&a.run&&["rdaysOk",`Which of those for running?${g?` <span class="mute">(${g.counts.join(", ").replace(/, (\d)$/," or $1")} for ${g.name.toLowerCase()})</span>`:""}`,obC("rdays",days,1)+(rd.length?obDone("rdaysOk","Done ›"):"")],
+  a.daysOk&&a.run&&a.rdaysOk&&["long","Long run on",obC("long",rd)],
+  a.daysOk&&(!a.run||a.long!=null)&&["time","Time for a session",obC("time",["30 min","45 min","60 min","90 min"])],
+  a.time&&["moreOk","Days with more time <span class=\"mute\">(optional)</span>",obC("more",days,1)+obDone("moreOk",[].concat(a.more||[]).length?"Done ›":"None, skip ›")],
+  a.moreOk&&a.run&&a.str&&["same","Running and strength on the same day?",obC("same",["Yes","Prefer not","Only if needed"])]])},
+style:()=>`<div class="obq">How do you like coaching?</div><label class="ol">Answers</label>
+  ${["Short and direct","A bit of the why","All the detail"].map(t=>`<button type="button" class="obbig${OA().style===t?" on":""}" data-oc="style" data-ov="${t}" data-om="0" style="padding:10px 12px"><span><b>${t}</b></span></button>`).join("")}
+  <label class="ol">Anything else Coach Sam should know?</label>${obTa("other","e.g. shift work: some weeks I can only train early mornings")}`,
+review:()=>`<div class="obq">${ob.done?"Your answers":"All set?"}</div><div class="mute">${ob.done?"Change anything; Coach Sam sees the update.":"Check your answers, then send them to Coach Sam."}</div>
+  <div class="card" style="padding:4px 12px">${obSummary(OA()).map(([h,v,k])=>`<div class="obrv"><b>${esc(h)}</b><span>${esc(v)}</span><button class="lnk" style="padding:0;font-size:13px" data-ogo="${k}">Edit</button></div>`).join("")}</div>`};
+// one summary used by the review, Settings → Athlete profile and the coach's Notes
+function obSummary(a){const dl=k=>[].concat(a[k]??[]).map(i=>DSH[i]).filter(Boolean).join(" ");const j=(...x)=>x.filter(Boolean).join(" · ")||"—";
+  const lifts=(Array.isArray(a.lifts)?a.lifts:[]).filter(l=>l&&l.n).map(l=>`${l.n}${l.w?" "+l.w+" lb":""}${l.r?" × "+l.r:""}`).join(", ");
+  return [["About you",j(a.age&&a.age+" yrs",a.bw&&a.bw+" lb",a.height),"you"],["Injuries",a.injuries||"—","you"],
+    ["Training",j([a.run&&"Running",a.str&&"Strength"].filter(Boolean).join(" + "),a.want,a.date&&"aiming for "+a.date),"training"],
+    a.run&&["Running",j(GOALS[a.rgoal]&&GOALS[a.rgoal].name,a.zero?"starting from zero":a.miles&&a.miles+" mi/wk",!a.zero&&a.longest&&"longest "+a.longest+" mi"),"running"],
+    a.str&&["Strength",j(a.exp,a.now,a.where,[].concat(a.equip||[]).join(", "),a.dbmax&&"dumbbells to "+a.dbmax+" lb",[].concat(a.likes||[]).length&&"likes "+[].concat(a.likes).join(", ").toLowerCase(),a.sgoal&&"goal: "+a.sgoal.toLowerCase()),"strength"],
+    a.str&&["Strength now",j(a.pu&&"push-ups "+a.pu,a.cu&&"chin-ups "+a.cu,a.dp&&"dips "+a.dp,lifts,a.smore),"strength2"],
+    ["Week",j(dl("days"),a.run&&[].concat(a.rdays||[]).length&&"run "+dl("rdays"),a.run&&a.long!=null&&"long run "+DSH[a.long],a.time,[].concat(a.more||[]).length&&"more time "+dl("more"),a.same&&"same day: "+a.same.toLowerCase()),"week"],
+    ["Coaching",j(a.style,a.other),"style"]].filter(Boolean)}
+function renderOb(newBlock){
+  const f=obFlow();if(!f.includes(obScr))obScr=f[0];const i=f.indexOf(obScr);
+  const prev=$("obIn").querySelectorAll(".obqb").length,y=$("ob").scrollTop;
+  $("obIn").innerHTML=`<div class="obtop"><button class="lnk" data-oact="later">${ob.done?"Close":"Finish later"}</button><div class="bar"><i style="width:${Math.round((i+1)/f.length*100)}%"></i></div><span class="mute">${i+1} of ${f.length}</span></div>
+    ${obSCR[obScr]()}
+    <div class="obfoot">${i>0?`<button class="btn" data-oact="back">Back</button>`:""}<button class="btn pri" data-oact="next">${obScr==="review"?(ob.done?"Done":"Send to Coach Sam"):"Next"}</button></div>`;
+  if(!newBlock){$("ob").scrollTop=0;return}
+  $("ob").scrollTop=y;const qb=$("obIn").querySelectorAll(".obqb");if(qb.length>prev){const n=qb[qb.length-1];n.classList.add("new");n.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+function obGo(k){obScr=k;const f=obFlow(),i=f.indexOf(k);if(!ob.done&&i>ob.step){ob.step=i;obSave()}renderOb()}
+async function obSend(){
+  const a=OA();ob.done=Date.now();ob.step=obFlow().length;
+  // seed the app's own settings from the answers (they can change them later in Settings)
+  const bw=parseFloat(a.bw);if(bw>40&&bw<700){sett.bw=bw;sett.bwOn=todayISO()}
+  if(a.run&&GOALS[a.rgoal]){const days=[].concat(a.rdays||[]).map(Number).filter(d=>d>=0&&d<7).sort((x,y)=>x-y);
+    sett.run=Object.assign({},sett.run||{},{goal:a.rgoal,days,long:days.includes(+a.long)?+a.long:null})}
+  saveSettings();obSave();clearTimeout(obTimer);obTimer=null;markDirty("meta","onboard");
+  $("obIn").innerHTML=`<div style="text-align:center;margin:60px 0 10px"><div style="font-size:50px">✅</div>
+    <div class="obq">Thanks, ${esc(((ME&&ME.name)||"").split(" ")[0]||"you're set")}!</div>
+    <div class="mute" style="font-size:15px;max-width:340px;margin:6px auto 0">Coach Sam has your answers and will send your first plan within 2 days. Meanwhile, log anything you do, and ask questions in 💬 Messages.</div></div>
+    <div class="obfoot"><button class="btn pri" data-oact="close">Done</button></div>`;
+  $("ob").scrollTop=0;renderAll();
+}
+$("obIn").addEventListener("click",e=>{
+  const c=e.target.closest("[data-oc]");
+  if(c){const k=c.dataset.oc,raw=c.dataset.ov,v=/^\d+$/.test(raw)&&["days","rdays","more","long","zero"].includes(k)?+raw:raw,a=OA();
+    if(c.dataset.om==="1"){const cur=[].concat(a[k]??[]);a[k]=cur.map(String).includes(String(v))?cur.filter(x=>String(x)!==String(v)):cur.concat(v)}else a[k]=v;
+    if(k==="zero"&&!(a.zero||[]).length)delete a.zero;
+    if(k==="days"){a.rdays=[].concat(a.rdays||[]).filter(d=>obHas("days",d));a.more=[].concat(a.more||[]).filter(d=>obHas("days",d))}
+    if(k==="days"||k==="rdays"){if(a.long!=null&&!obHas("rdays",a.long))delete a.long}
+    obSave();renderOb(true);return}
+  const t=e.target.closest("[data-otr]");
+  if(t){const a=OA(),k=t.dataset.otr;a[k]=!a[k];if(!a.run&&!a.str)a[k]=true;obSave();renderOb(true);return}
+  const g=e.target.closest("[data-ogo]");if(g){obGo(g.dataset.ogo);return}
+  const b=e.target.closest("[data-oact]");if(!b)return;const f=obFlow(),i=f.indexOf(obScr),act=b.dataset.oact;
+  if(act==="later"||act==="close")closeOb();
+  else if(act==="back")obGo(f[Math.max(0,i-1)]);
+  else if(act==="next"){if(obScr!=="review")obGo(f[i+1]);else if(ob.done){closeOb();toast("Saved")}else obSend()}
+});
+$("obIn").addEventListener("input",e=>{const a=OA(),el=e.target;
+  if(el.dataset.of){const v=el.value.slice(0,1500);if(v.trim())a[el.dataset.of]=v;else delete a[el.dataset.of];obSave();return}
+  if(el.dataset.olift){const [i,f]=el.dataset.olift.split(":");a.lifts=Array.isArray(a.lifts)?a.lifts:[{},{},{}];while(a.lifts.length<3)a.lifts.push({});
+    a.lifts[+i]=Object.assign({},a.lifts[+i],{[f]:el.value.slice(0,40)});obSave()}});
+function renderObProfile(){ // Settings → Athlete profile for athletes: their answers instead of the free text box
+  const on=REAL_ATHLETE;$("ctxBox").classList.toggle("hidden",on);$("obProf").classList.toggle("hidden",!on);if(!on)return;
+  $("obProf").innerHTML=ob.done?`<div style="margin-top:6px">${obSummary(OA()).map(([h,v])=>`<div class="obrv"><b>${esc(h)}</b><span>${esc(v)}</span></div>`).join("")}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-obopen="1">Edit answers</button></div>`
+    :`<div class="mute" style="margin-top:6px">Answer a few questions so Coach Sam can plan your training.</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm pri" data-obopen="1">${ob.step?"Continue setting up":"Start"}</button></div>`}
+$("obProf").addEventListener("click",e=>{if(e.target.closest("[data-obopen]"))openOb()});
+function renderObNotes(){ // coach view → Notes
+  if(!VIEW)return;const first=esc(VIEW.name.split(" ")[0]),a=OA();
+  if(!ob.done){$("nOb").innerHTML=`<div class="mute">${first} hasn't finished setting up yet${ob.step?` (${Math.min(ob.step,ob.total||ob.step)} of ${ob.total||"?"} screens)`:""}. You'll get a notification when they send their answers.</div>`;return}
+  $("nOb").innerHTML=(a.injuries&&!/^\s*(none|no|n\/a|-)\s*\.?\s*$/i.test(a.injuries)?`<div class="obflag">⚠ Injuries: ${esc(a.injuries)}</div>`:"")
+    +obSummary(a).filter(([h])=>h!=="Injuries").map(([h,v])=>`<div class="obrv"><b>${esc(h)}</b><span>${esc(v)}</span></div>`).join("")
+    +`<div class="mute" style="margin-top:6px">Sent ${new Date(ob.done).toLocaleDateString(undefined,{month:"short",day:"numeric"})}. ${first} can change these in Settings → Athlete profile.</div>`}
+
 /* ---------- demo mode: enter / exit ---------- */
 $("demoEnter").onclick=()=>{
   try{
@@ -2825,7 +2991,8 @@ async function startUp(){
   const ok=await checkMe();
   if(!ok)return;
   $("gate").classList.add("hidden");document.body.style.overflow="";
-  runSync();
+  runSync().then(()=>{renderObBanner();let open=false;try{open=sessionStorage.getItem("tlc_ob_open")==="1";sessionStorage.removeItem("tlc_ob_open")}catch(e){}
+    if(obNeeded()&&(open||location.hash==="#setup"))openOb()});
   if(msgLive())loadThread();
   if(COACH){loadInbox();if(location.hash==="#inbox")openInbox()}
   pushRefresh();
@@ -2838,8 +3005,7 @@ function showRefused(email){
 }
 function showWelcome(){
   const first=(ME.name||"").split(" ")[0]||"there",P=ME.programs||[];
-  const start=[P.includes("ss")?"Starting Strength: your first workout is Workout A. Log it on the Log tab.":"",
-    P.includes("run")?"Running: set your goal and run days in Settings → Programs → Running.":"",
+  const start=["Next: a few questions about you and your training, so Coach Sam can plan your first weeks. It takes about 5 minutes.",
     "Add the app to your home screen: on iPhone, Share → Add to Home Screen; on Android, ⋮ → Add to Home screen."].filter(Boolean);
   showGate(`<div style="padding:16px 4px 0"><div style="font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.02em">Welcome, ${esc(first)}</div>
     <div class="mute" style="font-size:15px;margin:6px 0 10px">Coach Sam has set up your training here.</div></div>
@@ -2856,7 +3022,7 @@ function showWelcome(){
   $("agreeBtn").onclick=async()=>{const b=$("agreeBtn");b.disabled=true;b.textContent="Saving…";
     try{const r=await fetch("api/agree",{method:"POST",headers:{"content-type":"application/json"},body:"{}",credentials:"same-origin",redirect:"manual",cache:"no-store"});
       if(!r.ok)throw 0;
-      ME.agreed=Date.now();localStorage.setItem(LSME,JSON.stringify(ME));location.reload()}
+      ME.agreed=Date.now();localStorage.setItem(LSME,JSON.stringify(ME));try{sessionStorage.setItem("tlc_ob_open","1")}catch(e){}location.reload()}
     catch(e){b.disabled=false;b.textContent="Agree and start";$("agreeHint").textContent="Couldn't save. Check your connection and try again.";$("agreeHint").classList.remove("hidden")}};
 }
 
@@ -2866,6 +3032,9 @@ const AV_COLS=["#2563eb","#15803d","#9333ea","#0e7490","#be185d","#a16207","#4f4
 const avCol=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return AV_COLS[h%AV_COLS.length]};
 const progNames=P=>(P||[]).map(k=>PROG_NAME[k]||k).join(" · ");
 const athStatus=a=>a.agreed?progNames(a.programs):a.seen?"Signed in · hasn't agreed yet":"Invited · hasn't signed in yet";
+const obTag=a=>{if(!a.agreed)return "";const o=a.onboard;
+  if(o&&o.done)return a.planned?"":`<div><span class="dtag" style="background:color-mix(in srgb,var(--good) 15%,var(--card));color:var(--good)">Ready for first plan</span></div>`;
+  return `<div><span class="dtag">${o&&o.step?`Setting up · ${Math.min(o.step,o.total||o.step)} of ${o.total||"?"}`:"Hasn't started setting up"}</span></div>`};
 async function coachFetch(path,body){
   const r=await fetch("api/coach/"+path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",redirect:"manual",cache:"no-store"});
   let j=null;try{j=await r.json()}catch(e){}
@@ -2884,7 +3053,7 @@ function renderDrawer(){
     <button class="dr${VIEW?"":" on"}" data-cm="${VIEW?"me":"close"}"><span class="av" style="background:var(--accent)">S</span><span class="f"><b>Me</b><span>Your own training</span></span></button>
     <div class="dh">Athletes${athletes?` (${list.length})`:""}</div>
     ${athErr?`<div class="mute" style="padding:4px 8px">Couldn't load your athletes. Check your connection.</div>`:!athletes?`<div class="mute" style="padding:4px 8px">Loading…</div>`
-      :list.length?list.map(a=>`<button class="dr${VIEW&&VIEW.email===a.email?" on":""}" data-ath="${esc(a.email)}"><span class="av" style="background:${avCol(a.alias)}">${esc((a.name||"?")[0].toUpperCase())}</span><span class="f"><b>${esc(a.name)} <span class="mute" style="font-weight:400">${esc(a.alias)}</span></b><span>${esc(athStatus(a))}</span>${needsMonth(a)?`<div><span class="dtag">Next month not planned</span></div>`:""}</span></button>`).join("")
+      :list.length?list.map(a=>`<button class="dr${VIEW&&VIEW.email===a.email?" on":""}" data-ath="${esc(a.email)}"><span class="av" style="background:${avCol(a.alias)}">${esc((a.name||"?")[0].toUpperCase())}</span><span class="f"><b>${esc(a.name)} <span class="mute" style="font-weight:400">${esc(a.alias)}</span></b><span>${esc(athStatus(a))}</span>${obTag(a)}${needsMonth(a)?`<div><span class="dtag">Next month not planned</span></div>`:""}</span></button>`).join("")
       :`<div class="mute" style="padding:4px 8px">No athletes yet.</div>`}
     <button class="dr add" data-cm="add"><span class="av plus">+</span><span class="f"><b>Add athlete</b><span>Invite someone you coach</span></span></button>
     <div class="dh">Setup</div>
@@ -2982,9 +3151,9 @@ function viewPrograms(){if(!VIEW)return;const P=VIEW.programs||[];sett.programs=
 $("viewBack").onclick=()=>leaveView();
 let vNotes=null;
 function renderNotes(){
-  if(!VIEW)return;const first=esc(VIEW.name.split(" ")[0]);
+  if(!VIEW)return;const first=esc(VIEW.name.split(" ")[0]);renderObNotes();
   const prof=ctxText&&ctxText!==DEFAULT_CTX?ctxText:"";
-  $("nProf").textContent=prof||"Nothing written yet.";
+  $("nProf").textContent=prof||"Nothing written yet.";$("nProf").closest(".card").classList.toggle("hidden",!prof);
   $("nProfBy").textContent=prof?`Written by ${VIEW.name.split(" ")[0]} in Settings → Athlete profile.`:`${VIEW.name.split(" ")[0]} can write about themselves in Settings → Athlete profile.`;
   $("nProgs").innerHTML=[["ss","Starting Strength"],["run","Running"]].map(([k,t])=>`<button type="button" class="${(VIEW.programs||[]).includes(k)?"on":""}" data-nprog="${k}">${t}</button>`).join("");
   $("nProgHint").textContent=`${VIEW.name.split(" ")[0]} sees the change the next time they open the app.`;

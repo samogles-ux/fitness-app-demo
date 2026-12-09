@@ -74,6 +74,26 @@ export async function recordPlanChanges(env, athlete, by, lines, ctx, origin) {
   ctx && ctx.waitUntil ? ctx.waitUntil(job) : await job;
 }
 
+// "finished setting up" (tells the coach) or "updated their setup answers" (once per 30 minutes).
+export async function onboardEvent(env, athlete, what, ob, ctx, origin) {
+  const at = Date.now(), text = what === "finished" ? "finished setting up" : "updated their setup answers";
+  const prev = await env.DB.prepare(`SELECT id, kind, text, at FROM messages WHERE athlete = ?1 ORDER BY at DESC LIMIT 1`).bind(athlete).first();
+  if (prev && prev.kind === "event" && prev.text === text && at - prev.at < GROUP_MS) {
+    await env.DB.prepare(`UPDATE messages SET at = ?2 WHERE id = ?1`).bind(prev.id, at).run();
+    return;
+  }
+  await env.DB.prepare(`INSERT INTO messages (id, athlete, by, kind, text, about, at) VALUES (?1, ?2, 'athlete', 'event', ?3, NULL, ?4)`)
+    .bind(crypto.randomUUID(), athlete, text, at).run();
+  if (what !== "finished" || !env.COACH_EMAIL) return;
+  const coach = env.COACH_EMAIL.trim().toLowerCase();
+  if (!(await getPrefs(env, coach)).msg) return;
+  const p = await env.DB.prepare(`SELECT name FROM people WHERE email = ?1`).bind(athlete).first();
+  const a = (ob && ob.a) || {};
+  const wants = [a.run && "Running", a.str && "Strength"].filter(Boolean).join(" + ");
+  const job = notify(env, coach, { title: `${p ? p.name : "An athlete"} finished setting up`, body: (wants ? wants + " · " : "") + "ready for a first plan", url: "/#inbox" }, origin);
+  ctx && ctx.waitUntil ? ctx.waitUntil(job) : await job;
+}
+
 export async function getPrefs(env, user) {
   const r = await env.DB.prepare(`SELECT v FROM kv WHERE k = ?1`).bind("prefs:" + user).first();
   let p = {}; try { p = r ? JSON.parse(r.v) : {}; } catch {}

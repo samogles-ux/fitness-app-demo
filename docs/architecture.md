@@ -50,7 +50,9 @@ How the app is built, where data lives, and how devices sync.
   Settings also hold `run: {goal, days:[0–6, Mon=0], long}` (Running goal, run days, long-run day).
   Coach view keeps the athlete's copy under `tlc_v_*` (choice in `tlc_view_v1`), removed on Back to me.
   `tlc_msgs_v1` caches the conversation (`{msgs, coachRead, athleteRead}`; `tlc_v_msgs_v1` in coach view);
-  `tlc_pushask_v1` = the notification prompt was answered.
+  `tlc_pushask_v1` = the notification prompt was answered. `tlc_onboard_v1` = onboarding answers (synced as
+  meta `onboard`; sync adds "finished setting up" / "updated their setup answers" lines, kind `event`, and
+  `/api/coach/athletes` returns `onboard {done, step, total}` and `planned` per athlete).
   `tlc_me_v1` remembers who's signed in (`/api/me`: email, role, and for athletes name, alias, programs, agreed).
 - Backup file: `training-backup-YYYY-MM-DD.json` =
   `{app:"training-log-coach", format:1, exportedAt, counts, ctx, settings, blocks, entries, plans}`.
