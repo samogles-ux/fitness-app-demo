@@ -407,6 +407,15 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
 .wtag{color:var(--good);text-transform:none;letter-spacing:0;margin-left:6px}
 .meter.run{background:color-mix(in srgb,var(--a-run) 15%,var(--card))}.meter.run i{background:var(--a-run)}
 .rpace{font-size:13px;color:var(--a-run);font-weight:600;margin-top:4px}
+/* coach view of an athlete (stage B step 2) */
+.athbar{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 10px;margin:0 0 6px;font-size:14px;color:#fff;background:var(--vc,#2563eb)}
+.athbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.athbar button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:7px 10px;font-weight:600;font-size:13px;flex:none}
+.prof{font-size:14px;background:var(--bg);border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cnote{border-left:3px solid var(--accent);padding:4px 0 4px 10px;margin:10px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cnote .mute{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:2px;white-space:normal}
+.dtag{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:2px 7px}
+@media (prefers-color-scheme:dark){.dtag{color:#93c5fd;background:#1e3a8a}}
 /* coach menu, Add athlete, first sign-in (stage B step 1) */
 .hl{display:flex;gap:10px;align-items:flex-start;min-width:0}
 .drscrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
@@ -442,11 +451,13 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
     <div class="hbtns"><button class="gear chat hidden" id="chatBtn" aria-label="Messages with your coach" title="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge hidden" id="chatBadge"></span></button>
     <button class="gear" id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
   <div id="storeNote" class="banner hidden"></div>
+  <div id="viewBar" class="athbar hidden"><b id="viewName"></b><button id="viewBack">Back to me</button></div>
 
   <div class="tabs">
     <button class="tab on" data-t="log">Log</button>
     <button class="tab" data-t="plan">Training</button>
     <button class="tab" data-t="prog">Progress</button>
+    <button class="tab hidden" data-t="notes">Notes</button>
   </div>
 
   <!-- LOG -->
@@ -575,6 +586,18 @@ input.bubin{width:44px;height:44px;border:2px solid var(--accent);border-radius:
     <div class="card"><h2>Cardio — last 7 days</h2><div id="cardio7"></div></div>
   </section>
 
+  <!-- NOTES (coach view of an athlete) -->
+  <section id="v-notes" class="hidden">
+    <div class="card"><h2>Their profile</h2><div class="prof" id="nProf"></div><div class="mute" style="margin-top:6px" id="nProfBy"></div></div>
+    <div class="card"><h2>Programs</h2><div class="chipset" id="nProgs"></div><div class="hint" id="nProgHint"></div>
+      <div class="mute" style="margin-top:8px" id="nWho"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="lnk" id="nInvite">Invite or remove ›</button></div></div>
+    <div class="card"><h2>Your notes</h2><div class="mute">🔒 Only you see these. Later, Claude reads them under the alias.</div>
+      <form id="nForm" style="margin-top:8px"><textarea id="nText" rows="3" maxlength="4000" placeholder="Add a note: a decision, an injury, what they asked for…"></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="nSave">Save note</button></div></form>
+      <div id="nList"></div></div>
+  </section>
+
   <!-- MESSAGES (athlete view) -->
   <section id="v-msg" class="hidden">
     <div class="row" style="justify-content:space-between;margin:6px 0"><button class="lnk" id="msgBack">‹ Back</button><h2 style="margin:0;font-size:18px">Coach Sam</h2><span style="width:50px"></span></div>
@@ -695,11 +718,18 @@ let ME=(()=>{try{return JSON.parse(localStorage.getItem(LSME)||"null")}catch(e){
 const REAL_ATHLETE=!DEMO&&!PUBLIC_DEMO&&!!ME&&ME.role==="athlete";
 let COACH=!DEMO&&!PUBLIC_DEMO&&!!ME&&ME.role==="coach";
 const ATHLETE=DEMO||REAL_ATHLETE; // the athlete view: demo, or an athlete's own account
+/* Coach view (stage B step 2): the coach working on one athlete's training. Their data loads fresh into
+   separate keys (tlc_v_*) and is cleared from this device on "Back to me". */
+const LSVIEW="tlc_view_v1";
+const VIEW=(()=>{if(!COACH)return null;try{const v=JSON.parse(localStorage.getItem(LSVIEW)||"null");return v&&typeof v.email==="string"?v:null}catch(e){return null}})();
+function clearViewData(){try{Object.keys(localStorage).filter(k=>k.startsWith("tlc_v_")).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+if(VIEW){let dirty=false;try{dirty=Object.keys((JSON.parse(localStorage.getItem("tlc_v_sync_v1")||"{}").dirty)||{}).length>0}catch(e){}
+  if(!dirty)clearViewData()} // fresh copy each time (unless a change of yours hasn't reached the server yet)
 if(PUBLIC_DEMO&&typeof window.DEMO_SEED==="function"){try{if(!localStorage.getItem("tlc_entries_v1")){const d=window.DEMO_SEED();
   localStorage.setItem("tlc_entries_v1",JSON.stringify(d.entries));localStorage.setItem("tlc_plans_v1",JSON.stringify(d.plans));
   localStorage.setItem("tlc_ctx_v1",d.ctx);localStorage.setItem("tlc_settings_v1",JSON.stringify(d.settings));
   localStorage.setItem("tlc_lastbackup_v1",new Date().toISOString().slice(0,10))}}catch(e){}}
-const KEY=k=>DEMO?k.replace(/^tlc_/,"tlc_demo_"):k;
+const KEY=k=>DEMO?k.replace(/^tlc_/,"tlc_demo_"):VIEW?k.replace(/^tlc_/,"tlc_v_"):k;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
@@ -751,7 +781,7 @@ function saveSync(){try{localStorage.setItem(LSY,JSON.stringify({cursor:sync.cur
 function markDirty(kind,id,deleted,quiet){if(DEMO)return;sync.dirty[kind+":"+id]={u:Date.now(),del:!!deleted};saveSync();if(!quiet)scheduleSync()}
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(runSync,1200)}
 /* ---------- settings ---------- */
-const APP_VERSION="2026.12.09";
+const APP_VERSION="2026.12.09.2";
 const LSS=KEY("tlc_settings_v1");
 const SETTINGS_DEFAULT={programs:{run:true,ss:true},restartPct:[-10,-20,-30],restart:{},backupReminder:true,
   equip:{bar:45,plates:[45,35,25,10,5,2.5],rest:180,buzz:true}};
@@ -869,7 +899,7 @@ function nextFor(name){
   const adj=(sett.liftReset||{})[norm(name)];
   if(adj&&adj.since===last.date){ // you reset this lift and haven't done it since
     const w=roundW(name,last.weight*(1+adj.pct/100));
-    return{weight:w,why:`Reset ${fmtPct(adj.pct)} by you on ${mday(adj.on)} (${last.weight} → ${w})`,cls:"warn",last,h,reset:adj};
+    return{weight:w,why:`Reset ${fmtPct(adj.pct)} by ${adj.who==="coach"?(VIEW?"you":"coach"):VIEW?"athlete":"you"} on ${mday(adj.on)} (${last.weight} → ${w})`,cls:"warn",last,h,reset:adj};
   }
   if(BWX.includes(norm(name))&&!programGap("ss").tier){ // chin-ups / dips
     const sr=last.setReps||[],top3=sr.length>=3;
@@ -1437,7 +1467,7 @@ $("liftCards").onclick=e=>{
   const rd=e.target.closest("[data-rsd]");if(rd){resetPct=Math.max(-50,Math.min(-5,resetPct+(+rd.dataset.rsd)));renderProg();return}
   if(e.target.closest("[data-rscancel]")){resetOpen=null;renderProg();return}
   const ok=e.target.closest("[data-rsok]");if(ok){const n=ok.dataset.rsok,nx=nextFor(n);if(!nx)return;
-    sett.liftReset=Object.assign({},sett.liftReset,{[norm(n)]:{since:nx.last.date,pct:resetPct,on:todayISO()}});
+    sett.liftReset=Object.assign({},sett.liftReset,{[norm(n)]:Object.assign({since:nx.last.date,pct:resetPct,on:todayISO()},VIEW?{who:"coach"}:{})});
     saveSettings();resetOpen=null;toast(`${n} reset to ${roundW(n,nx.last.weight*(1+resetPct/100))} lb`);renderAll();return}
   const un=e.target.closest("[data-rsundo]");if(un){const r=Object.assign({},sett.liftReset);delete r[norm(un.dataset.rsundo)];
     sett.liftReset=r;saveSettings();toast("Reset undone");renderAll();return}
@@ -1504,8 +1534,9 @@ let curTab="log",prevTab="log";
 function showTab(name){
   if(name!==curTab){prevTab=curTab;curTab=name}
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.t===name));
-  ["log","plan","prog","set","msg"].forEach(v=>$("v-"+v).classList.toggle("hidden",v!==name));
+  ["log","plan","prog","set","msg","notes"].forEach(v=>$("v-"+v).classList.toggle("hidden",v!==name));
   if(name==="msg")openThread();
+  if(name==="notes")renderNotes();
   try{history.replaceState(null,"",name==="log"?location.pathname:"#"+name)}catch(e){}
   setTimeout(renderRest,0);
   renderAll();window.scrollTo(0,0);
@@ -1557,6 +1588,10 @@ function isLightDay(date,exceptId){
 }
 const addDays=(ds,n)=>{const d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const dow=ds=>new Date(ds+"T12:00:00").toLocaleDateString("en-US",{weekday:"short"});
+// "added/changed by …" on a plan, from the viewer's side (coach changes carry who:"coach")
+function byTag(p){if(!p||!p.by)return "";const coach=p.who==="coach";
+  const who=ATHLETE?(coach?"coach":"you"):VIEW?(coach?"you":"athlete"):(coach?"coach":"athlete");
+  return `<span class="tagby">${p.by} by ${who}</span>`}
 const mday=ds=>new Date(ds+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 /* A plan is done if it was logged from the plan, checked off, or a same-activity session was logged that
    day that isn't already counted for another plan. Each logged session completes only one plan. */
@@ -1586,7 +1621,7 @@ function evHTML(p,opts){
   const t=todayISO(),done=planDone(p),missed=!done&&p.date<t;
   const btns=opts&&opts.preview?"":`${!done?`<button class="btn sm" data-log="${esc(p.id)}">Log</button>`:""}`;
   return `<div class="ev c-${esc(p.act)}${done?" done":""}${missed?" missed":""}">
-    <div class="body" ${opts&&opts.preview?"":`data-pe="${esc(p.id)}"`}><div class="t">${esc(planTitle(p))}${p.by?`<span class="tagby">${p.by} by ${ATHLETE?"you":"athlete"}</span>`:""}</div>
+    <div class="body" ${opts&&opts.preview?"":`data-pe="${esc(p.id)}"`}><div class="t">${esc(planTitle(p))}${byTag(p)}</div>
     ${planSub(p,opts)?`<div class="s">${esc(planSub(p,opts))}</div>`:""}${missed?`<div class="s">Missed</div>`:""}</div>${btns}</div>`;
 }
 function schedHTML(list,opts){
@@ -1673,7 +1708,7 @@ const itemKey=it=>it.p?"p:"+it.p.id:"e:"+it.e.id;
 function trRow(it){const {p,e,st}=it,ok=st==="done"||st==="extra";
   const title=e?entryTitle(e):planTitle(p),sub=e?entrySub(e):planLine(p);
   const pill=st==="miss"?`<span class="pill miss">Missed</span>`:st==="extra"?`<span class="pill extra">Extra</span>`:"";
-  const by=p&&p.by?`<span class="tagby">${p.by} by ${ATHLETE?"you":"athlete"}</span>`:"";
+  const by=byTag(p);
   return `<button type="button" class="tev c-${esc(it.act)}${ok?" done":""}${st==="miss"?" miss":""}" data-open="${esc(itemKey(it))}">
     <span class="tk">${ok?"✓":""}</span><span class="f"><span class="t">${esc(title)}${by}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>${pill}<span class="chev">›</span></button>`}
 const lighterWeek=w=>runOnly(blocks).some(b=>addDays(b.start,21)===w);
@@ -1735,7 +1770,7 @@ function renderDetail(){
     const L=p.workout||"A";
     body=`<table class="lifts">${WK[L].map(n=>{const w=liftTarget(n,p.ss,p.date),sr=srFor(n,w);
       return `<tr><td>${esc(n)}</td><td class="r">${p.date>=t?`<b>${w==null?"—":isBWX(n)&&!(w>0)?"BW":w+" lb"}</b> `:""}<span class="mute">${sr[0]}×${sr[1]}</span></td></tr>`}).join("")}</table>
-      ${p.date>=t?`<div class="mute">Weights are your next targets; they update as you log.</div>`:""}`;
+      ${p.date>=t?`<div class="mute">Weights are ${VIEW?"their":"your"} next targets; they update as ${VIEW?"they log":"you log"}.</div>`:""}`;
   }else{
     const did=e?[e.kind,e.dist?fmtN(+e.dist)+" mi":"",e.sec?fmtDur(e.sec):"",e.type==="run"&&e.sec&&e.dist?pace(e.sec,e.dist):"",e.pack?"pack "+e.pack+" lb":"",e.watts?e.watts+" W":""].filter(Boolean).join(" · "):"";
     const pl=p?[p.kind,p.dist?fmtN(+p.dist)+" mi":"",p.sec?fmtDur(p.sec):""].filter(Boolean).join(" · "):"";
@@ -1747,13 +1782,16 @@ function renderDetail(){
   if(p&&p.notes)body+=`<div style="margin-top:6px;font-size:14px"><b>Plan note:</b> ${esc(p.notes)}</div>`;
   if(e&&e.notes)body+=`<div style="margin-top:6px;font-size:14px"><b>Note:</b> ${esc(e.notes)}</div>`;
   const B=(a,txt,cls)=>`<button class="btn ${cls||""}" data-sa="${a}">${txt}</button>`;
-  const acts=st==="plan"?B("log","Log it","pri grow")+B("edit","Edit")+B("del","Delete","danger")
+  const acts=VIEW?(st==="plan"?B("edit","Edit","pri grow")+B("move","Move")+B("del","Delete","danger")
+      :st==="miss"?B("move","Move","grow")+B("del","Delete","danger")
+      :`<div class="mute" style="flex:1">${e?`Logged by ${esc(VIEW.name.split(" ")[0])}. Only they can change it.`:"Checked off."}</div>`)
+    :st==="plan"?B("log","Log it","pri grow")+B("edit","Edit")+B("del","Delete","danger")
     :st==="miss"?B("log","Log it anyway","pri grow")+B("move","Move")+B("del","Delete","danger")
     :st==="done"&&e?B("editlog","Edit what I did","grow")+B("unlog","Undo log","danger")
     :st==="done"?B("log","Log it","pri grow")+B("undone","Not done","")
     :B("editlog","Edit","grow")+B("delentry","Delete","danger");
   $("sBody").innerHTML=`<div class="sh c-${esc(it.act)}"><div class="f"><h3>${esc(title)}</h3>
-      <div class="mute">${dow(date)} ${mday(date)}${date.slice(0,4)!==t.slice(0,4)?", "+date.slice(0,4):""} · ${pill}${p&&p.by?`<span class="tagby">${p.by} by ${ATHLETE?"you":"athlete"}</span>`:""}</div></div>
+      <div class="mute">${dow(date)} ${mday(date)}${date.slice(0,4)!==t.slice(0,4)?", "+date.slice(0,4):""} · ${pill}${byTag(p)}</div></div>
       <button class="x" data-sa="close" aria-label="Close">×</button></div>${body}<div class="acts">${acts}</div>`;
 }
 $("sModal").onclick=async e=>{
@@ -1814,7 +1852,8 @@ $("pmSave").onclick=async()=>{
     sec:a==="cycle"?(sec||null):null,notes:$("pmNotes").value.trim(),
     done:old?!!old.done:false,entryId:old?old.entryId||null:null,order:old?old.order||0:0};
   if(a==="lift"){p.program="ss";if(old&&old.ss)p.ss=old.ss}
-  if(ATHLETE)p.by=old?(old.by==="added"?"added":"changed"):"added";else if(old&&old.by)p.by=old.by;
+  if(ATHLETE||VIEW){const me=VIEW?"coach":"athlete";p.who=me;p.by=old?(old.by==="added"&&(old.who||"athlete")===me?"added":"changed"):"added"}
+  else if(old&&old.by){p.by=old.by;if(old.who)p.who=old.who}
   if(await savePlan(p)){closePlan();toast("Plan saved")}
 };
 $("pmDel").onclick=async()=>{if(!pmId)return;const b=$("pmDel");
@@ -2077,6 +2116,7 @@ const mi1=x=>+(+x).toFixed(1);
 function renderPam(){
   const card=$("pamCard");card.classList.toggle("hidden",ATHLETE||!sett.programs.run);if(ATHLETE||!sett.programs.run)return;
   const c=runCfg(),body=$("pamBody");
+  if(VIEW&&!runReady(c)){body.innerHTML=`<div class="mute">${esc(VIEW.name.split(" ")[0])} hasn't picked a goal, run days and long-run day yet. They do this in Settings → Programs → Running.</div>`;return}
   if(!runReady(c)){body.innerHTML=`<div class="mute">First pick the goal, run days and long-run day in Settings → Programs → Running.</div>
     <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-pam="goset">Open Running settings</button></div>`;return}
   if(!pam.start){pam.start=pamDefaultStart();const f=pamFrom(pam.start);pam.from=f.mi;pam.fromSrc=f.src}
@@ -2234,7 +2274,7 @@ function renderBackupNote(){
   const lb=lastBackup(),days=lb?Math.round((new Date(todayISO()+"T12:00")-new Date(lb+"T12:00"))/864e5):null;
   setSum("bkCard",lb?`Last: ${days?`${days} day${days===1?"":"s"} ago`:"today"}`:"No backup yet");
   $("lastBk").textContent=lb?`Last backup: ${mday(lb)}${days?` (${days} day${days===1?"":"s"} ago)`:" (today)"}.`:"No backup made on this phone yet.";
-  const nag=!DEMO&&sett.backupReminder&&!syncOn()&&entries.length>0&&(days===null||days>=7);
+  const nag=!DEMO&&!VIEW&&sett.backupReminder&&!syncOn()&&entries.length>0&&(days===null||days>=7);
   $("storeNote").innerHTML=nag?`Your log is saved only on this phone. ${lb?`Last backup was ${days} days ago.`:"You haven't made a backup yet."} <a href="#" id="nagGo">Back up now</a>`:"";
   $("storeNote").classList.toggle("hidden",!nag);
 }
@@ -2441,8 +2481,9 @@ function currentData(kind,id){
 }
 async function postSync(body){
   let r;
-  try{r=await fetch("api/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin",redirect:"manual",cache:"no-store"})}
+  try{r=await fetch(VIEW?"api/coach/sync?athlete="+encodeURIComponent(VIEW.email):"api/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin",redirect:"manual",cache:"no-store"})}
   catch(e){throw {code:navigator.onLine?"error":"offline"}}
+  if(VIEW&&(r.status===403||r.status===404)){leaveView("They're no longer on your list, or haven't agreed yet.");throw {code:"error"}}
   if(r.type==="opaqueredirect"||r.status===401||r.status===403)throw {code:"signin"};
   if([404,405,501,503].includes(r.status))throw {code:"notsetup"};
   if(!r.ok)throw {code:"error"};
@@ -2461,7 +2502,7 @@ function applyRows(rows){
   if(blkCh)writeBlocks();
   if(ch){entries=[...eMap.values()];plans=[...pMap.values()]}
   if(ch||ctxCh)lsSave();
-  if(setCh){if(REAL_ATHLETE)coachPrograms(false);writeSettings()}
+  if(setCh){if(REAL_ATHLETE)coachPrograms(false);if(VIEW)viewPrograms();writeSettings()}
   if(ctxCh&&document.activeElement!==$("ctx"))$("ctx").value=ctxText;
   return ch||ctxCh||setCh||blkCh;
 }
@@ -2646,7 +2687,7 @@ function showWelcome(){
 
 /* ---------- coach menu: your own training, your athletes, Add athlete (coach only) ---------- */
 let athletes=null,athErr=false;
-const AV_COLS=["#2563eb","#16a34a","#9333ea","#0891b2","#db2777","#ca8a04","#4f46e5","#059669"];
+const AV_COLS=["#2563eb","#15803d","#9333ea","#0e7490","#be185d","#a16207","#4f46e5","#047857"];
 const avCol=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return AV_COLS[h%AV_COLS.length]};
 const progNames=P=>(P||[]).map(k=>PROG_NAME[k]||k).join(" · ");
 const athStatus=a=>a.agreed?progNames(a.programs):a.seen?"Signed in · hasn't agreed yet":"Invited · hasn't signed in yet";
@@ -2663,15 +2704,15 @@ function renderDrawer(){
   const list=athletes||[];
   $("drawer").innerHTML=`<div class="row" style="justify-content:space-between;padding:0 6px"><b style="font-size:17px">Coach menu</b><button class="lnk" data-cm="close">Close</button></div>
     <div class="dh">You</div>
-    <button class="dr on" data-cm="close"><span class="av" style="background:var(--accent)">S</span><span class="f"><b>Me</b><span>Your own training</span></span></button>
+    <button class="dr${VIEW?"":" on"}" data-cm="${VIEW?"me":"close"}"><span class="av" style="background:var(--accent)">S</span><span class="f"><b>Me</b><span>Your own training</span></span></button>
     <div class="dh">Athletes${athletes?` (${list.length})`:""}</div>
     ${athErr?`<div class="mute" style="padding:4px 8px">Couldn't load your athletes. Check your connection.</div>`:!athletes?`<div class="mute" style="padding:4px 8px">Loading…</div>`
-      :list.length?list.map(a=>`<button class="dr" data-ath="${esc(a.email)}"><span class="av" style="background:${avCol(a.alias)}">${esc((a.name||"?")[0].toUpperCase())}</span><span class="f"><b>${esc(a.name)} <span class="mute" style="font-weight:400">${esc(a.alias)}</span></b><span>${esc(athStatus(a))}</span></span></button>`).join("")
+      :list.length?list.map(a=>`<button class="dr${VIEW&&VIEW.email===a.email?" on":""}" data-ath="${esc(a.email)}"><span class="av" style="background:${avCol(a.alias)}">${esc((a.name||"?")[0].toUpperCase())}</span><span class="f"><b>${esc(a.name)} <span class="mute" style="font-weight:400">${esc(a.alias)}</span></b><span>${esc(athStatus(a))}</span>${needsMonth(a)?`<div><span class="dtag">Next month not planned</span></div>`:""}</span></button>`).join("")
       :`<div class="mute" style="padding:4px 8px">No athletes yet.</div>`}
     <button class="dr add" data-cm="add"><span class="av plus">+</span><span class="f"><b>Add athlete</b><span>Invite someone you coach</span></span></button>
     <div class="dh">Setup</div>
     <button class="dr" data-cm="check"><span class="av plus" style="font-size:16px">✓</span><span class="f"><b>Setup check</b><span>Is sign-in set up safely?</span></span></button>
-    <div class="mute" style="padding:12px 8px 0">Opening an athlete's training (the coach view) comes in the next step.</div>`;
+    <div class="mute" style="padding:12px 8px 0">Tap an athlete to open their training. Someone who hasn't agreed yet shows their invite.</div>`;
 }
 function openC(html){$("cBody").innerHTML=html;$("cModal").classList.remove("hidden");$("cBody").scrollTop=0}
 function closeC(){$("cModal").classList.add("hidden")}
@@ -2735,6 +2776,7 @@ async function removeAthlete(btn){
   btn.disabled=true;btn.textContent="Removing…";
   const a=(athletes||[]).find(x=>x.email===btn.dataset.email)||{email:btn.dataset.email,name:""};
   try{const j=await coachFetch("remove",{email:a.email});loadAthletes();
+    if(VIEW&&VIEW.email===a.email){leaveView(`${a.name||"Athlete"} removed.`);return}
     openC(`<h2 style="margin:0 0 4px;font-size:18px">${esc(a.name)} removed</h2>${accessNote(a,j.access,true)}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-cm="cclose">Done</button></div>`)}
   catch(e){btn.disabled=false;delete btn.dataset.armed;btn.textContent="Remove athlete";toast("Couldn't remove. Try again.")}
@@ -2746,13 +2788,60 @@ async function setupCheck(){
       <div class="mute" style="margin-top:8px">Always on: every request is checked against Cloudflare's signed sign-in token, and each person only gets their own data.</div>`}
   catch(e){$("chkBody").textContent="Couldn't run the check. Check your connection."}
 }
+/* ---------- coach view of one athlete (stage B step 2; docs/app/coach.md) ---------- */
+function needsMonth(a){ // runner whose saved running months end within a week (or never saved one)
+  if(!a.agreed||!(a.programs||[]).includes("run"))return false;
+  const soon=new Date();soon.setDate(soon.getDate()+7);
+  return !a.planEnd||a.planEnd<soon.toISOString().slice(0,10)}
+function openView(a){
+  if(VIEW&&VIEW.email!==a.email)clearViewData();
+  try{localStorage.setItem(LSVIEW,JSON.stringify({email:a.email,name:a.name,alias:a.alias,programs:a.programs}))}catch(e){toast("Couldn't open. Try again.");return}
+  location.replace(location.pathname+"#plan");location.reload()}
+function leaveView(why){
+  clearViewData();try{localStorage.removeItem(LSVIEW)}catch(e){}
+  if(why)try{sessionStorage.setItem("tlc_toast",why)}catch(e){}
+  location.replace(location.pathname+"#plan");location.reload()}
+function viewPrograms(){if(!VIEW)return;const P=VIEW.programs||[];sett.programs=Object.assign({},sett.programs,{ss:P.includes("ss"),run:P.includes("run")})}
+$("viewBack").onclick=()=>leaveView();
+let vNotes=null;
+function renderNotes(){
+  if(!VIEW)return;const first=esc(VIEW.name.split(" ")[0]);
+  const prof=ctxText&&ctxText!==DEFAULT_CTX?ctxText:"";
+  $("nProf").textContent=prof||"Nothing written yet.";
+  $("nProfBy").textContent=prof?`Written by ${VIEW.name.split(" ")[0]} in Settings → Athlete profile.`:`${VIEW.name.split(" ")[0]} can write about themselves in Settings → Athlete profile.`;
+  $("nProgs").innerHTML=[["ss","Starting Strength"],["run","Running"]].map(([k,t])=>`<button type="button" class="${(VIEW.programs||[]).includes(k)?"on":""}" data-nprog="${k}">${t}</button>`).join("");
+  $("nProgHint").textContent=`${VIEW.name.split(" ")[0]} sees the change the next time they open the app.`;
+  $("nWho").textContent=`Alias ${VIEW.alias} · ${VIEW.email}`;
+  if(vNotes===null){$("nList").innerHTML=`<div class="mute">Loading…</div>`;loadNotes()}
+  else $("nList").innerHTML=vNotes.length?vNotes.map(n=>`<div class="cnote">${esc(n.text)}<div class="mute"><span>${new Date(n.at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</span><button class="lnk" style="font-size:12px;padding:2px 0" data-ndel="${esc(n.id)}">Delete</button></div></div>`).join(""):`<div class="mute" style="margin-top:8px">No notes yet about ${first}.</div>`;
+}
+const vq=p=>p+"?athlete="+encodeURIComponent(VIEW.email);
+async function loadNotes(){try{vNotes=(await coachFetch(vq("notes"))).notes}catch(e){vNotes=null;$("nList").innerHTML=`<div class="mute">Couldn't load your notes. Check your connection.</div>`;return}renderNotes()}
+$("nForm").onsubmit=async e=>{e.preventDefault();const t=$("nText").value.trim();if(!t)return;const b=$("nSave");b.disabled=true;
+  try{const j=await coachFetch(vq("notes"),{text:t});vNotes=[j.note].concat(vNotes||[]);$("nText").value="";renderNotes();toast("Note saved")}
+  catch(err){toast("Couldn't save the note. Try again.")}finally{b.disabled=false}};
+$("v-notes").addEventListener("click",async e=>{
+  const pr=e.target.closest("[data-nprog]");
+  if(pr){const k=pr.dataset.nprog,cur=VIEW.programs||[],next=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);
+    if(!next.length){toast("Keep at least one program");return}
+    try{const j=await coachFetch(vq("athlete"),{programs:next});VIEW.programs=j.programs;localStorage.setItem(LSVIEW,JSON.stringify(VIEW));viewPrograms();writeSettings();renderAll();renderNotes();toast("Programs updated")}
+    catch(err){toast("Couldn't change programs. Try again.")}return}
+  const d=e.target.closest("[data-ndel]");
+  if(d){if(!d.dataset.armed){d.dataset.armed="1";d.textContent="Tap to delete";return}
+    try{await coachFetch(vq("notes/delete"),{id:d.dataset.ndel});vNotes=vNotes.filter(n=>n.id!==d.dataset.ndel);renderNotes()}catch(err){toast("Couldn't delete. Try again.")}return}
+  if(e.target.closest("#nInvite")){if(!athletes)await loadAthletes();athleteView(VIEW.email)}
+});
+try{const t=sessionStorage.getItem("tlc_toast");if(t){sessionStorage.removeItem("tlc_toast");setTimeout(()=>toast(t),300)}}catch(e){}
+
 $("menuBtn").onclick=openDrawer;
 document.addEventListener("click",e=>{
   const ap=e.target.closest("[data-aprog]");
   if(ap){const k=ap.dataset.aprog;addProgs=addProgs.includes(k)?addProgs.filter(x=>x!==k):addProgs.concat(k);ap.classList.toggle("on",addProgs.includes(k));return}
-  const at=e.target.closest("[data-ath]");if(at){closeDrawer();athleteView(at.dataset.ath);return}
+  const at=e.target.closest("[data-ath]");if(at){closeDrawer();const a=(athletes||[]).find(x=>x.email===at.dataset.ath);
+    if(a&&a.agreed)openView(a);else athleteView(at.dataset.ath);return}
   const t=e.target.closest("[data-cm]");if(!t)return;const a=t.dataset.cm;
   if(a==="close")closeDrawer();
+  else if(a==="me")leaveView();
   else if(a==="add"){closeDrawer();addProgs=["ss"];addForm()}
   else if(a==="addmore"){addProgs=["ss"];addForm()}
   else if(a==="check"){closeDrawer();setupCheck()}
@@ -2770,6 +2859,9 @@ function applyRole(){
   $("demoEnter").classList.toggle("hidden",DEMO||REAL_ATHLETE);
   $("chatBtn").classList.toggle("hidden",!DEMO); // messages with the coach: demo only until stage B step 3
   $("menuBtn").classList.toggle("hidden",!COACH);
+  if(VIEW){$("viewBar").classList.remove("hidden");$("viewBar").style.setProperty("--vc",avCol(VIEW.alias));$("viewName").textContent=`${VIEW.name} · ${VIEW.alias}`;
+    $("hdrSub").textContent="Coach view";$("gear").classList.add("hidden");
+    document.querySelector('.tab[data-t="log"]').classList.add("hidden");document.querySelector('.tab[data-t="notes"]').classList.remove("hidden");viewPrograms()}
   if(REAL_ATHLETE&&ME&&ME.agreed)$("privAgree").textContent=`You agreed on ${new Date(ME.agreed).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})} that Coach Sam may review your training, goals and notes with an AI assistant, under your alias (${ME.alias}). To withdraw, talk to Coach Sam.`;
   document.querySelector('.tab[data-t="plan"]').textContent=ATHLETE?"Schedule":"Training";$("trTitle").textContent=ATHLETE?"Schedule":"Training";
   ["fillCard"].forEach(id=>$(id).classList.toggle("hidden",ATHLETE));
@@ -2785,7 +2877,9 @@ $("setDone").onclick=()=>showTab(prevTab==="set"?"log":prevTab);
 $("date").value=todayISO();setKind("lift");renderFeel();
 applyRole();lsLoad();$("ctx").value=ctxText;renderAll();renderBackupNote();
 logStage("closed");
-{const h=location.hash.slice(1)==="hist"?"plan":location.hash.slice(1);if(["plan","prog","set"].concat(DEMO?["msg"]:[]).includes(h))showTab(h)}
+{const h=location.hash.slice(1)==="hist"?"plan":location.hash.slice(1);
+  if(VIEW)showTab(["plan","prog","notes"].includes(h)?h:"plan");
+  else if(["plan","prog","set"].concat(DEMO?["msg"]:[]).includes(h))showTab(h)}
 startUp();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});

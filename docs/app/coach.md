@@ -1,7 +1,6 @@
-# Coach menu, adding athletes, first sign-in (stage B step 1, built Dec 9, 2026)
+# Coach menu, adding athletes, first sign-in, coach view (stage B steps 1–2, built Dec 9, 2026)
 
-Mocked up and approved by the owner first (coach-menu mockup, Dec 9). Step 2 (coach view of an
-athlete's training) is not built yet.
+Both mocked up and approved by the owner first (coach-menu and coach-view mockups, Dec 9).
 
 ## Who is who (two locks)
 - **Lock 1, Cloudflare Access:** only emails on the Access policy **"Allowed people"** can sign in
@@ -17,7 +16,10 @@ athlete's training) is not built yet.
 ## ☰ Coach menu (coach only, top left)
 - **Me**: your own training (the app as before). **Athletes**: name, alias, and status ("Invited ·
   hasn't signed in yet", "Signed in · hasn't agreed yet", or their programs once they've agreed).
-- Tap an athlete: email, programs, dates, the invite again (Copy invite), **Remove athlete** (two taps):
+- Tap an athlete who has agreed → their **coach view** (below). Someone who hasn't agreed yet → their
+  details sheet. Runners whose saved running months end within a week (or who have none) show
+  **Next month not planned**.
+- Details sheet (also from the coach view: Notes → Invite or remove): email, programs, dates, the invite again (Copy invite), **Remove athlete** (two taps):
   takes them off "Allowed people" and locks them out at once; their training stays saved (deleted on
   request). Re-adding the same email later keeps their old data and asks them to agree again.
 - **Setup check**: confirms the coach secret, the connection to Cloudflare's sign-in list, and that
@@ -41,3 +43,24 @@ athlete's training) is not built yet.
 - After that they get the athlete view (see `athlete-view.md`): Schedule tab, no coach tools, their
   programs from the coach. Settings → Privacy shows when they agreed; to withdraw they talk to the coach.
 - Messages with the coach stay demo-only until stage B step 3.
+
+## Coach view of an athlete (step 2)
+- Opening an athlete reloads the app in coach view: a bar in the athlete's colour with their name and
+  alias and **Back to me** on every screen; header says "Coach view"; no Log tab, no Settings gear.
+  Tabs: **Training**, **Progress**, **Notes**. ☰ still switches to Me or another athlete.
+- Their data loads fresh from the server each time into separate keys (`tlc_v_*`, choice in
+  `tlc_view_v1`) and is deleted from the device on Back to me (kept only if a change hasn't synced yet).
+  Needs a connection.
+- **Training**: their calendar/list and coach tools (Plan a month, Fill my week, Planned vs done).
+  Planned sessions: Edit · Move · Delete; missed: Move · Delete; logged sessions are read-only ("Logged by
+- Who changed a plan: plans carry `by` (added|changed) and `who` (coach|athlete). Coach view shows
+  "changed by you" / "… by athlete"; the athlete sees "changed by coach" / "… by you". Plan a month and
+  Fill my week sessions carry no tag.
+- **Progress**: their lifts and runs; **Reset a lift** works and is recorded `who: "coach"` ("Reset −10% by
+  coach" for the athlete).
+- **Notes**: their profile (read-only, from Settings → Athlete profile); **Programs** (change here; they get
+  it next time they open the app); alias and email; **Your notes**: private to the coach (table
+  `coach_notes`), newest first, two-tap delete. Claude reads them in stage B step 5.
+- Server limits for the coach writing an athlete's data: plans, saved running months and settings only;
+  their logs and profile are never changed by the coach.
+- Not yet: messages and notifications (step 3).

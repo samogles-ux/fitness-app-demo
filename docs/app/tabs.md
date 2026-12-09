@@ -45,5 +45,6 @@
 - **Progress**: range toggle 4w/8w/All; barbell lifts with next target and why, tap for chart
   and stats; hard sets per muscle group (last 7 days); running miles per week; cardio last 7 days.
 - **Messages** (athlete view only, header chat icon): conversation with Coach Sam.
+- **Coach view of an athlete** (coach only, from ☰): Training · Progress · Notes, see `coach.md`.
 - **Settings** (gear, top right): Programs, Coming back after a break, Athlete profile,
   Equipment & rest, Sync, Backup & data, About.

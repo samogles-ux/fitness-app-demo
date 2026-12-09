@@ -16,7 +16,11 @@ How the app is built, where data lives, and how devices sync.
   (email, name, alias, programs JSON, added, agreed, agreed_ver, seen, removed). Everyone else: 403
   `not_on_list`. Athletes get 403 `needs_agreement` until they agree. API: `GET /api/me`,
   `POST /api/agree`, `POST /api/sync`; coach only: `GET|POST /api/coach/athletes`, `POST /api/coach/remove`,
-  `GET /api/coach/check`. POSTs from other websites are refused (Origin check).
+  `GET /api/coach/check`, and for one athlete (`?athlete=email`, only if on the list; sync only once they've
+  agreed): `POST /api/coach/sync` (same as sync but on their data; writes limited to plans, `block:*` and
+  settings), `GET|POST /api/coach/notes`, `POST /api/coach/notes/delete`, `POST /api/coach/athlete`
+  (programs). Table `coach_notes` (id, athlete, text, at, deleted). POSTs from other websites are refused
+  (Origin check).
 - Private secrets (Worker → Settings → Variables and Secrets; never in the repo): `COACH_EMAIL`,
   `CF_API_TOKEN` (Access: Policies — Read + Edit; lets Add athlete/Remove edit "Allowed people",
   found by the name in the `ACCESS_POLICY_NAME` var; account in the `CF_ACCOUNT_ID` var).
@@ -33,6 +37,7 @@ How the app is built, where data lives, and how devices sync.
   settings (programs, restart percentages, restart overrides, backup reminder);
   `tlc_fill_v1` remembers the Fill my week choices. `tlc_blocks_v1` holds the saved running months.
   Settings also hold `run: {goal, days:[0–6, Mon=0], long}` (Running goal, run days, long-run day).
+  Coach view keeps the athlete's copy under `tlc_v_*` (choice in `tlc_view_v1`), removed on Back to me.
   `tlc_me_v1` remembers who's signed in (`/api/me`: email, role, and for athletes name, alias, programs, agreed).
 - Backup file: `training-backup-YYYY-MM-DD.json` =
   `{app:"training-log-coach", format:1, exportedAt, counts, ctx, settings, blocks, entries, plans}`.

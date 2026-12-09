@@ -8,5 +8,5 @@ One file per area. Each describes what the owner decided, so changes keep to it.
 - `progress.md` — Progress tab, resets, muscle-group sets
 - `settings.md` — Settings, programs on/off, coming back after a break, feel score
 - `athlete-view.md` — demo mode and the athlete view
-- `coach.md` — ☰ coach menu, Add athlete (also updates Cloudflare's sign-in list), athletes' first sign-in and agreement
+- `coach.md` — ☰ coach menu, Add athlete (also updates Cloudflare's sign-in list), athletes' first sign-in and agreement, coach view of an athlete (Training, Progress, Notes)
 - `style.md` — look and feel

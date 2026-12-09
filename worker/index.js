@@ -65,46 +65,52 @@ async function api(req, env, url) {
     return coachApi(req, env, url, user);
   }
 
-  if (url.pathname === "/api/sync" && req.method === "POST") {
-    let body;
-    try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
-    const since = Number.isFinite(body.since) ? body.since : 0;
-    const changes = Array.isArray(body.changes) ? body.changes : [];
-    if (changes.length > MAX_CHANGES) return json({ error: "too_many_changes" }, 413);
-
-    const seq = Date.now();
-    const stmts = [];
-    for (const c of changes) {
-      if (!c || !KINDS.has(c.kind) || typeof c.id !== "string" || !ID_RE.test(c.id)) return json({ error: "bad_change" }, 400);
-      const updated = Number(c.updated);
-      if (!Number.isFinite(updated)) return json({ error: "bad_change" }, 400);
-      const deleted = c.deleted ? 1 : 0;
-      const data = deleted ? null : JSON.stringify(c.data ?? null);
-      if (data && data.length > MAX_DATA) return json({ error: "record_too_big" }, 413);
-      // Last writer wins: an older edit never replaces a newer one.
-      stmts.push(env.DB.prepare(
-        `INSERT INTO records (user, kind, id, data, updated, deleted, seq) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-         ON CONFLICT(user, kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated,
-           deleted = excluded.deleted, seq = excluded.seq
-         WHERE excluded.updated > records.updated`
-      ).bind(user, c.kind, c.id, data, updated, deleted, seq));
-    }
-    if (stmts.length) await env.DB.batch(stmts);
-
-    // Send back everything that changed since the device last synced (5 s overlap so nothing
-    // written at the same moment by another device is missed; re-sending a row is harmless).
-    const from = since > 0 ? since - 5000 : -1;
-    const { results } = await env.DB.prepare(
-      `SELECT kind, id, data, updated, deleted, seq FROM records WHERE user = ?1 AND seq > ?2 ORDER BY seq`
-    ).bind(user, from).all();
-    let cursor = since;
-    const rows = results.map(r => {
-      if (r.seq > cursor) cursor = r.seq;
-      return { kind: r.kind, id: r.id, updated: r.updated, deleted: !!r.deleted, data: r.deleted ? null : JSON.parse(r.data) };
-    });
-    return json({ cursor: Math.max(cursor, seq), rows });
-  }
+  if (url.pathname === "/api/sync" && req.method === "POST") return syncFor(req, env, user, null);
   return json({ error: "not_found" }, 404);
+}
+
+// Saves a device's changes and returns everything newer than its cursor, for one person's data.
+// coachWrites: when the coach works on an athlete's training, only plans, saved running months and
+// settings (e.g. a lift reset) may change; the athlete's logs and profile are theirs and are left alone.
+async function syncFor(req, env, user, coachWrites) {
+  let body;
+  try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+  const since = Number.isFinite(body.since) ? body.since : 0;
+  const changes = Array.isArray(body.changes) ? body.changes : [];
+  if (changes.length > MAX_CHANGES) return json({ error: "too_many_changes" }, 413);
+
+  const seq = Date.now();
+  const stmts = [];
+  for (const c of changes) {
+    if (!c || !KINDS.has(c.kind) || typeof c.id !== "string" || !ID_RE.test(c.id)) return json({ error: "bad_change" }, 400);
+    const updated = Number(c.updated);
+    if (!Number.isFinite(updated)) return json({ error: "bad_change" }, 400);
+    if (coachWrites && !(c.kind === "plan" || (c.kind === "meta" && (c.id === "settings" || c.id.startsWith("block:"))))) continue;
+    const deleted = c.deleted ? 1 : 0;
+    const data = deleted ? null : JSON.stringify(c.data ?? null);
+    if (data && data.length > MAX_DATA) return json({ error: "record_too_big" }, 413);
+    // Last writer wins: an older edit never replaces a newer one.
+    stmts.push(env.DB.prepare(
+      `INSERT INTO records (user, kind, id, data, updated, deleted, seq) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+       ON CONFLICT(user, kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated,
+         deleted = excluded.deleted, seq = excluded.seq
+       WHERE excluded.updated > records.updated`
+    ).bind(user, c.kind, c.id, data, updated, deleted, seq));
+  }
+  if (stmts.length) await env.DB.batch(stmts);
+
+  // Send back everything that changed since the device last synced (5 s overlap so nothing
+  // written at the same moment by another device is missed; re-sending a row is harmless).
+  const from = since > 0 ? since - 5000 : -1;
+  const { results } = await env.DB.prepare(
+    `SELECT kind, id, data, updated, deleted, seq FROM records WHERE user = ?1 AND seq > ?2 ORDER BY seq`
+  ).bind(user, from).all();
+  let cursor = since;
+  const rows = results.map(r => {
+    if (r.seq > cursor) cursor = r.seq;
+    return { kind: r.kind, id: r.id, updated: r.updated, deleted: !!r.deleted, data: r.deleted ? null : JSON.parse(r.data) };
+  });
+  return json({ cursor: Math.max(cursor, seq), rows });
 }
 
 let schemaReady = false;
@@ -121,6 +127,11 @@ async function ensureSchema(db) {
       email TEXT PRIMARY KEY, name TEXT NOT NULL, alias TEXT NOT NULL, programs TEXT NOT NULL,
       added INTEGER NOT NULL, agreed INTEGER, agreed_ver TEXT, seen INTEGER,
       removed INTEGER NOT NULL DEFAULT 0)`),
+    // The coach's private notes about each athlete (athletes can't read this table).
+    db.prepare(`CREATE TABLE IF NOT EXISTS coach_notes (
+      id TEXT PRIMARY KEY, athlete TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL,
+      deleted INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS coach_notes_athlete ON coach_notes (athlete, at)`),
   ]);
   schemaReady = true;
 }
@@ -132,7 +143,15 @@ async function coachApi(req, env, url, coachEmail) {
   if (url.pathname === "/api/coach/athletes" && req.method === "GET") {
     const { results } = await db.prepare(
       `SELECT email, name, alias, programs, added, agreed, seen FROM people WHERE removed = 0 ORDER BY added`).all();
-    return json({ athletes: results.map(r => ({ ...r, programs: parsePrograms(r.programs) })) });
+    // The last day covered by each athlete's saved running months (4 weeks each), for "next month not planned".
+    const ends = {};
+    const blocks = await db.prepare(`SELECT r.user, r.data FROM records r JOIN people p ON p.email = r.user
+      WHERE p.removed = 0 AND r.kind = 'meta' AND r.id LIKE 'block:%' AND r.deleted = 0`).all();
+    for (const b of blocks.results) {
+      try { const st = JSON.parse(b.data).start;
+        if (/^\d{4}-\d\d-\d\d$/.test(st)) { const end = addDaysIso(st, 27); if (!ends[b.user] || end > ends[b.user]) ends[b.user] = end; } } catch {}
+    }
+    return json({ athletes: results.map(r => ({ ...r, programs: parsePrograms(r.programs), planEnd: ends[r.email] || null })) });
   }
 
   if (url.pathname === "/api/coach/athletes" && req.method === "POST") {
@@ -167,6 +186,41 @@ async function coachApi(req, env, url, coachEmail) {
     if (!r.meta.changes) return json({ error: "not_found" }, 404);
     const access = await accessList(env, email, "remove");
     return json({ ok: true, access });
+  }
+
+  // Working on one athlete (coach view). Only athletes still on the list who have agreed.
+  if (url.pathname === "/api/coach/sync" || url.pathname.startsWith("/api/coach/notes") || url.pathname === "/api/coach/athlete") {
+    const email = (url.searchParams.get("athlete") || "").trim().toLowerCase();
+    const a = await db.prepare(`SELECT email, agreed FROM people WHERE email = ?1 AND removed = 0`).bind(email).first();
+    if (!a) return json({ error: "no_athlete" }, 404);
+    if (url.pathname === "/api/coach/sync" && req.method === "POST") {
+      if (!a.agreed) return json({ error: "not_agreed" }, 403);
+      return syncFor(req, env, a.email, true);
+    }
+    if (url.pathname === "/api/coach/notes" && req.method === "GET") {
+      const { results } = await db.prepare(`SELECT id, text, at FROM coach_notes WHERE athlete = ?1 AND deleted = 0 ORDER BY at DESC`).bind(a.email).all();
+      return json({ notes: results });
+    }
+    let b;
+    try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+    if (url.pathname === "/api/coach/notes" && req.method === "POST") {
+      const text = typeof b.text === "string" ? b.text.trim().slice(0, 4000) : "";
+      if (!text) return json({ error: "empty" }, 400);
+      const note = { id: crypto.randomUUID(), text, at: Date.now() };
+      await db.prepare(`INSERT INTO coach_notes (id, athlete, text, at) VALUES (?1, ?2, ?3, ?4)`).bind(note.id, a.email, note.text, note.at).run();
+      return json({ ok: true, note });
+    }
+    if (url.pathname === "/api/coach/notes/delete" && req.method === "POST") {
+      const r = await db.prepare(`UPDATE coach_notes SET deleted = 1 WHERE id = ?1 AND athlete = ?2`).bind(String(b.id || ""), a.email).run();
+      return r.meta.changes ? json({ ok: true }) : json({ error: "not_found" }, 404);
+    }
+    if (url.pathname === "/api/coach/athlete" && req.method === "POST") {
+      const programs = Array.isArray(b.programs) ? PROGRAMS.filter(p => b.programs.includes(p)) : [];
+      if (!programs.length) return json({ error: "need_program" }, 400);
+      await db.prepare(`UPDATE people SET programs = ?2 WHERE email = ?1`).bind(a.email, JSON.stringify(programs)).run();
+      return json({ ok: true, programs });
+    }
+    return json({ error: "not_found" }, 404);
   }
 
   if (url.pathname === "/api/coach/check" && req.method === "GET") {
@@ -262,6 +316,7 @@ function isCoach(env, email) {
   return typeof env.COACH_EMAIL === "string" && env.COACH_EMAIL.trim() !== "" && email === env.COACH_EMAIL.trim().toLowerCase();
 }
 function parsePrograms(s) { try { const a = JSON.parse(s); return Array.isArray(a) ? a.filter(p => PROGRAMS.includes(p)) : []; } catch { return []; } }
+function addDaysIso(d, n) { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 function clip(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, n) : ""; }
 // Changes must come from the app's own pages (blocks other websites sending requests with your sign-in).
 function sameOrigin(req, url) {
