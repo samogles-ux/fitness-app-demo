@@ -10,11 +10,12 @@ const day = d => { if (!/^\d{4}-\d\d-\d\d$/.test(d || "")) return ""; const t = 
 const num = x => Math.round(+x * 10) / 10;
 function what(p) {
   if (!p) return "session";
-  if (p.act === "lift") return `Workout ${p.workout || "A"}`;
+  if (p.act === "lift") return p.workout === "" ? "strength session" : `Workout ${p.workout || "A"}`;
   const act = { run: "run", walk: "walk", ruck: "ruck", cycle: "ride" }[p.act] || "session";
   return [p.kind ? String(p.kind).toLowerCase() : "", act, p.dist ? num(p.dist) + " mi" : "", p.sec ? Math.round(p.sec / 60) + " min" : ""].filter(Boolean).join(" ");
 }
-const same = (a, b) => ["date", "act", "kind", "dist", "sec", "workout"].every(k => (a[k] ?? null) === (b[k] ?? null));
+const same = (a, b) => ["date", "act", "kind", "dist", "sec", "workout"].every(k => (a[k] ?? null) === (b[k] ?? null))
+  && JSON.stringify(a.items ?? null) === JSON.stringify(b.items ?? null);
 
 // Lines for plan changes in one sync request. `rows` = [{id, old (data or null), now (data or null), updated}].
 export function planChangeLines(rows) {
@@ -27,6 +28,7 @@ export function planChangeLines(rows) {
     else if (o && n && !same(o, n)) {
       if (o.date !== n.date && what(o) === what(n)) lines.push(`moved ${day(o.date)} ${what(o)} → ${day(n.date)}`);
       else if (o.date !== n.date) lines.push(`changed ${day(o.date)} ${what(o)} → ${day(n.date)} ${what(n)}`);
+      else if (what(o) === what(n)) lines.push(`changed the lifts in ${day(o.date)} ${what(o)}`);
       else lines.push(`changed ${day(o.date)} ${what(o)} → ${what(n)}`);
     }
   }

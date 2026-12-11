@@ -30,6 +30,22 @@ Upcoming, plus runs that weren't planned. Summary: miles, runs done, average fee
 moved / edited / removed / added runs and run-day changes (who and when), plus missed runs.
 In stage B this is what the coach view, notifications and the Claude connector read.
 
+## Editing a planned lift (built Dec 11, 2026; mockup approved)
+- The Add/Edit planned session sheet, for Strength: **Start from** Workout A / Workout B / Blank (refills the
+  list), then one row per exercise: lift (from the app's list), sets × reps, target weight, ↑ to move up, ✕ to
+  remove, **+ Add exercise**.
+- Weights come filled in with the app's suggestion as normal numbers (owner: grey looked locked). Untouched
+  ones say "Suggested · keeps up with progress" and follow progress until the day; changed ones say
+  **Your weight** and stay fixed for that session; "Use suggested (n)" puts the app's number back. Typing the
+  suggested number itself counts as suggested. Bodyweight lifts: blank = BW; a number = added weight.
+- Only that session changes. Data: `p.workout` = the template it started from ("" = blank); `p.items` =
+  `[{n, s, r, w}]` saved only when the list differs from the template (`w` "" = suggested). Sessions without
+  `items` (older plans, Fill my week) use the Workout A/B template.
+- The schedule shows "Squat 3×5 220 · Bench 3×5 165 · …" and an **edited** tag; the session details, Up next,
+  Progress → Next planned and the Log screen (Log it) all use the planned list. Light squat days still apply
+  to a suggested squat weight, not a fixed one.
+- A change to the lifts shows in Messages as "changed the lifts in Wed Dec 16 Workout B".
+
 ## Fill my week (strength only since Dec 6, 2026)
 - Running moved to Plan a month; Fill my week now suggests lifts only and is hidden when Starting
   Strength is off (and in the athlete view).

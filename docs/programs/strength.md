@@ -35,5 +35,6 @@ know) are what the coach writes the program from.
 
 ## Not decided yet
 - The default next-weight suggestion.
-- The workout builder's screens (needs a mockup), and how exercises are added to the list.
+- The workout builder for a whole block, and how exercises are added to the list. A single planned
+  session can already be edited lift by lift (Dec 11; docs/app/plan.md → Editing a planned lift).
 - When this is built relative to step 4 (plan changes sent with a reply); onboarding (step 3b) comes first.
